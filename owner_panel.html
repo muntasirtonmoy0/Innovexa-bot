@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Console — Innovbexa Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="functional-mode">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-emblem">IX</div>
+        <div class="brand-text">
+          <span class="brand-title">Innovbexa</span>
+          <span class="brand-sub">Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Setup Guide</a>
+        <a href="review.html">Reviews</a>
+        <a href="panel.html">Control Panel</a>
+        <a href="owner_panel.html" class="active">Owner Console</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="badge badge-indigo">ROOT ACCESS</span>
+        <a href="account.html" class="btn btn-ghost">Account</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <main class="workspace-main">
+      <div class="container">
+        <div class="dash-topbar">
+          <div>
+            <span class="mono-eyebrow" style="color: var(--accent-indigo);">Super-Admin & Extra Moderation</span>
+            <h1 class="dash-title">Owner Control Console</h1>
+          </div>
+
+          <div class="dash-controls">
+            <button id="reload-shards-btn" class="btn btn-indigo">Reload All Shards</button>
+            <button id="lockdown-btn" class="btn btn-danger">Global Maintenance Lock</button>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Global Telemetry Cards -->
+          <div class="glass-card metric-card col-span-4">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-cyan"></span> Total Guilds</span>
+            </div>
+            <div class="metric-value">1,284</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Active Shards</span><strong>4 / 4</strong></div>
+              <div class="sub-metric-item"><span>Total Users</span><strong>412,900</strong></div>
+            </div>
+          </div>
+
+          <div class="glass-card metric-card col-span-4">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-red"></span> Global Blacklist</span>
+            </div>
+            <div class="metric-value">67</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Banned Users</span><strong>54</strong></div>
+              <div class="sub-metric-item"><span>Blocked Guilds</span><strong>13</strong></div>
+            </div>
+          </div>
+
+          <div class="glass-card metric-card col-span-4">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-green"></span> Cluster Memory</span>
+            </div>
+            <div class="metric-value">1.84 GB</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Heap Limit</span><strong>4.00 GB</strong></div>
+              <div class="sub-metric-item"><span>CPU Load</span><strong>14.2%</strong></div>
+            </div>
+          </div>
+
+          <!-- Extra Moderation: Global Blacklist & Force Action (Span 6) -->
+          <div class="glass-card col-span-6" style="padding: 24px;">
+            <span class="mono-eyebrow" style="color: var(--accent-red);">Extra Moderation Override</span>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 16px;">Global User / Guild Blacklist</h2>
+
+            <form id="blacklist-form" style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px;">
+                <select id="bl-type" class="control-select">
+                  <option value="USER">User ID</option>
+                  <option value="GUILD">Guild ID</option>
+                </select>
+                <input id="bl-id" type="text" class="control-input" placeholder="e.g. 9823410928340192" required />
+              </div>
+              <input id="bl-reason" type="text" class="control-input" placeholder="Violation reason (e.g. Raid network / API abuse)" required />
+              <button type="submit" class="btn btn-danger" style="align-self: flex-start;">Execute Global Ban</button>
+            </form>
+          </div>
+
+          <!-- Global Broadcast / Announcement (Span 6) -->
+          <div class="glass-card col-span-6" style="padding: 24px;">
+            <span class="mono-eyebrow">System Dispatch</span>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 16px;">Broadcast Alert to All Guild Log Channels</h2>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <input id="broadcast-title" type="text" class="control-input" placeholder="Alert Title (e.g. Scheduled Gateway Maintenance)" />
+              <textarea id="broadcast-msg" class="control-input" rows="2" placeholder="Message payload sent to all configured #mod-logs..."></textarea>
+              <button id="send-broadcast-btn" class="btn btn-primary" style="align-self: flex-start;">Dispatch Broadcast</button>
+            </div>
+          </div>
+
+          <!-- Live Moderation & Audit Table (Span 12) -->
+          <div class="glass-card col-span-12" style="padding: 24px; overflow-x: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <div>
+                <span class="mono-eyebrow">Audit Stream</span>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Recent Global Moderation & Owner Overrides</h2>
+              </div>
+              <span id="owner-status-msg" class="mono-eyebrow" style="color: var(--accent-emerald);">READY</span>
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Target ID</th>
+                  <th>Scope</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="blacklist-tbody">
+                <tr>
+                  <td style="font-family: var(--font-mono);">847291038472910</td>
+                  <td>USER</td>
+                  <td>Automated mass-DM spam botnet</td>
+                  <td><span class="badge badge-red">BLACKLISTED</span></td>
+                  <td><button class="btn btn-ghost" style="padding: 5px 10px; font-size: 10px;" onclick="this.closest('tr').remove()">Revoke</button></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono);">110293847561029</td>
+                  <td>GUILD</td>
+                  <td>ToS Violation / Crash-embed distribution</td>
+                  <td><span class="badge badge-red">BLOCKED</span></td>
+                  <td><button class="btn btn-ghost" style="padding: 5px 10px; font-size: 10px;" onclick="this.closest('tr').remove()">Revoke</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const statusMsg = document.getElementById('owner-status-msg');
+    const setStatus = (txt) => {
+      if (statusMsg) statusMsg.textContent = txt;
+    };
+
+    document.getElementById('blacklist-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('bl-type').value;
+      const id = document.getElementById('bl-id').value.trim();
+      const reason = document.getElementById('bl-reason').value.trim();
+      if (!id) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-family: var(--font-mono);">${id}</td>
+        <td>${type}</td>
+        <td>${reason}</td>
+        <td><span class="badge badge-red">BLACKLISTED</span></td>
+        <td><button class="btn btn-ghost" style="padding: 5px 10px; font-size: 10px;" onclick="this.closest('tr').remove()">Revoke</button></td>
+      `;
+      document.getElementById('blacklist-tbody')?.prepend(tr);
+      e.target.reset();
+      setStatus(`GLOBAL BAN APPLIED TO ${id}`);
+    });
+
+    document.getElementById('reload-shards-btn')?.addEventListener('click', () => {
+      setStatus('RELOADING SHARDS 01–04... COMPLETE');
+    });
+
+    document.getElementById('lockdown-btn')?.addEventListener('click', () => {
+      setStatus('MAINTENANCE LOCK TOGGLED');
+    });
+
+    document.getElementById('send-broadcast-btn')?.addEventListener('click', () => {
+      setStatus('BROADCAST DISPATCHED TO 1,284 GUILDS');
+    });
+  </script>
+</body>
+</html>
