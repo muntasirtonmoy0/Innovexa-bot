@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control Panel — Innovbexa Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="functional-mode">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-emblem">IX</div>
+        <div class="brand-text">
+          <span class="brand-title">Innovbexa</span>
+          <span class="brand-sub">Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Setup Guide</a>
+        <a href="review.html">Reviews</a>
+        <a href="panel.html" class="active">Control Panel</a>
+        <a href="owner_panel.html">Owner Console</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="account.html" class="btn btn-ghost">Account</a>
+        <button id="save-config-btn" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <main class="workspace-main">
+      <div class="container">
+        <!-- Dashboard Utility Header -->
+        <div class="dash-topbar">
+          <div>
+            <span class="mono-eyebrow">Guild Workspace</span>
+            <h1 class="dash-title">Bot Control Panel</h1>
+          </div>
+
+          <div class="dash-controls">
+            <select id="guild-selector" class="control-select" aria-label="Select Server">
+              <option value="eternal">Eternal SMP Community (14,820 members)</option>
+              <option value="innovbexa">Innovbexa Official HQ (4,190 members)</option>
+              <option value="dev">Dev Sandbox Guild (82 members)</option>
+            </select>
+            <select class="control-select" aria-label="Time Window">
+              <option>Last 24 Hours</option>
+              <option selected>Last 7 Days</option>
+              <option>Last 30 Days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 12-Column Aegis Bento Grid -->
+        <div class="bento-grid">
+          <!-- KPI 1 -->
+          <div class="glass-card metric-card col-span-3">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-green"></span> Gateway Status</span>
+            </div>
+            <div class="metric-value" style="color: var(--accent-emerald);">ONLINE</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Shard</span><strong>#01 / 04</strong></div>
+              <div class="sub-metric-item"><span>Ping</span><strong>15 ms</strong></div>
+            </div>
+            <div class="thin-progress"><div class="thin-progress-fill" style="width: 98%;"></div></div>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="glass-card metric-card col-span-3">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-cyan"></span> Commands Run</span>
+            </div>
+            <div class="metric-value">18,492</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Slash</span><strong>16,110</strong></div>
+              <div class="sub-metric-item"><span>Prefix</span><strong>2,382</strong></div>
+            </div>
+            <div class="thin-progress"><div class="thin-progress-fill" style="width: 76%;"></div></div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="glass-card metric-card col-span-3">
+            <div class="metric-header">
+              <span class="metric-label"><span class="status-pulse pulse-amber"></span> AutoMod Actions</span>
+            </div>
+            <div class="metric-value">342</div>
+            <div class="sub-metrics-grid">
+              <div class="sub-metric-item"><span>Spam Blocked</span><strong>291</strong></div>
+              <div class="sub-metric-item"><span>Timeouts</span><strong>51</strong></div>
+            </div>
+            <div class="thin-progress"><div class="thin-progress-fill" style="width: 44%;"></div></div>
+          </div>
+
+          <!-- Circular KPI Widget -->
+          <div class="glass-card metric-card col-span-3" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div style="position: relative; width: 108px; height: 108px;">
+              <svg width="108" height="108" viewBox="0 0 108 108">
+                <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10" />
+                <circle
+                  cx="54"
+                  cy="54"
+                  r="44"
+                  fill="none"
+                  stroke="#818cf8"
+                  stroke-width="10"
+                  stroke-dasharray="276.46"
+                  stroke-dashoffset="16"
+                  stroke-linecap="round"
+                  transform="rotate(-90 54 54)"
+                />
+              </svg>
+              <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <strong style="font-family: var(--font-display); font-size: 22px; line-height: 1;">94%</strong>
+                <span style="font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; color: var(--text-muted); margin-top: 3px;">Health</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module Toggles Panel (Span 6) -->
+          <div class="glass-card col-span-6" style="padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+              <div>
+                <span class="mono-eyebrow">Active Modules</span>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Automation & Protection</h2>
+              </div>
+              <span class="badge badge-cyan">Live Sync</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
+                <div>
+                  <strong style="display: block; font-size: 14px;">Neural AutoMod Filter</strong>
+                  <span style="font-size: 12px; color: var(--text-slate);">Block phishing links, mass mentions, and token grabbers</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
+                <div>
+                  <strong style="display: block; font-size: 14px;">Anti-Raid Join Gate</strong>
+                  <span style="font-size: 12px; color: var(--text-slate);">Trigger verification challenge if &gt;15 joins occur in 10s</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
+                <div>
+                  <strong style="display: block; font-size: 14px;">Welcome & Role Cards</strong>
+                  <span style="font-size: 12px; color: var(--text-slate);">Send custom obsidian welcome banners in #welcome</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
+                <div>
+                  <strong style="display: block; font-size: 14px;">Voice XP & Leveling</strong>
+                  <span style="font-size: 12px; color: var(--text-slate);">Award activity XP and auto-assign tier roles</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Commands Ranked List (Span 6) -->
+          <div class="glass-card col-span-6" style="padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+              <div>
+                <span class="mono-eyebrow">Telemetry</span>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Top Executed Commands</h2>
+              </div>
+              <span class="mono-eyebrow" style="color: var(--text-muted);">7D VOLUME</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div class="ranked-row">
+                <span class="ranked-key">/help</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 92%;"></div></div>
+                <span class="ranked-count">4,810</span>
+              </div>
+              <div class="ranked-row">
+                <span class="ranked-key">/purge</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 74%;"></div></div>
+                <span class="ranked-count">3,420</span>
+              </div>
+              <div class="ranked-row">
+                <span class="ranked-key">/timeout</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 58%;"></div></div>
+                <span class="ranked-count">2,190</span>
+              </div>
+              <div class="ranked-row">
+                <span class="ranked-key">/userinfo</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 45%;"></div></div>
+                <span class="ranked-count">1,640</span>
+              </div>
+              <div class="ranked-row">
+                <span class="ranked-key">/ticket-create</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 34%;"></div></div>
+                <span class="ranked-count">1,120</span>
+              </div>
+              <div class="ranked-row">
+                <span class="ranked-key">/ban</span>
+                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 19%;"></div></div>
+                <span class="ranked-count">485</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Core Configuration Form (Span 12) -->
+          <div class="glass-card col-span-12" style="padding: 24px;">
+            <span class="mono-eyebrow">Core Parameters</span>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix, Channels & Embed Theme</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+              <div>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Legacy Command Prefix</label>
+                <input type="text" class="control-input" value="!" style="width: 100%;" />
+              </div>
+              <div>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Moderation Log Channel</label>
+                <select class="control-select" style="width: 100%;">
+                  <option>#mod-logs</option>
+                  <option>#audit-trail</option>
+                  <option>#staff-alerts</option>
+                </select>
+              </div>
+              <div>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Embed Accent Hex</label>
+                <input type="text" class="control-input" value="#38BDF8" style="width: 100%;" />
+              </div>
+              <div>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Bot Nickname</label>
+                <input type="text" class="control-input" value="Innovbexa Guard" style="width: 100%;" />
+              </div>
+            </div>
+
+            <p id="save-toast" style="margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald); display: none;">
+              ✓ Configuration pushed to Shard #01 in 18ms.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('save-config-btn')?.addEventListener('click', () => {
+      const toast = document.getElementById('save-toast');
+      if (toast) {
+        toast.style.display = 'block';
+        setTimeout(() => (toast.style.display = 'none'), 3500);
+      }
+    });
+  </script>
+</body>
+</html>
