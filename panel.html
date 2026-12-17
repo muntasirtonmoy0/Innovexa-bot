@@ -9,7 +9,7 @@
 <body class="functional-mode">
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand-logo">
+      <a href="/" class="brand-logo">
         <div class="brand-emblem">IX</div>
         <div class="brand-text">
           <span class="brand-title">Innovbexa</span>
@@ -18,15 +18,16 @@
       </a>
 
       <nav class="nav-links">
-        <a href="index.html">Overview</a>
-        <a href="guide.html">Setup Guide</a>
-        <a href="review.html">Reviews</a>
-        <a href="panel.html" class="active">Control Panel</a>
-        <a href="owner_panel.html">Owner Console</a>
+        <a href="/">Overview</a>
+        <a href="/guide">Setup Guide</a>
+        <a href="/review">Reviews</a>
+        <a href="/panel" class="active">Control Panel</a>
+        <a href="/owner_panel">Owner Console</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="account.html" class="btn btn-ghost">Account</a>
+        <button id="open-login-btn" type="button" class="btn btn-ghost">Account / Auth</button>
+        <a href="/account" class="btn btn-ghost">Account</a>
         <button id="save-config-btn" class="btn btn-primary">Save Changes</button>
       </div>
     </div>
@@ -249,6 +250,20 @@
   </div>
 
   <script src="app.js"></script>
+  <script type="module">
+    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
+    let currentProfile = null;
+    initAuthGuard({
+      requireAuth: true,
+      onProfile: (profile) => {
+        currentProfile = profile;
+        console.log("Active allocation:", profile.allocation);
+      }
+    });
+    document.getElementById("open-login-btn")?.addEventListener("click", () => {
+      openAuthModal(currentProfile);
+    });
+  </script>
   <script>
     document.getElementById('save-config-btn')?.addEventListener('click', () => {
       const toast = document.getElementById('save-toast');
