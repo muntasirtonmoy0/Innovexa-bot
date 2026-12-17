@@ -9,7 +9,7 @@
 <body class="functional-mode">
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand-logo">
+      <a href="/" class="brand-logo">
         <div class="brand-emblem">IX</div>
         <div class="brand-text">
           <span class="brand-title">Innovbexa</span>
@@ -17,12 +17,13 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="index.html">Overview</a>
-        <a href="guide.html">Setup Guide</a>
-        <a href="panel.html">Control Panel</a>
+        <a href="/">Overview</a>
+        <a href="/guide">Setup Guide</a>
+        <a href="/panel">Control Panel</a>
       </nav>
       <div class="nav-actions">
-        <a href="panel.html" class="btn btn-primary">Launch Panel</a>
+        <button id="open-login-btn" type="button" class="btn btn-ghost">Sign In</button>
+        <a href="/panel" class="btn btn-primary">Launch Panel</a>
       </div>
     </div>
   </header>
@@ -52,5 +53,14 @@
       </div>
     </main>
   </div>
+
+  <script type="module">
+    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
+    let currentProfile = null;
+    initAuthGuard({ onProfile: (p) => { currentProfile = p; } });
+    document.getElementById("open-login-btn")?.addEventListener("click", () => {
+      openAuthModal(currentProfile);
+    });
+  </script>
 </body>
 </html>
