@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/guide", "destination": "/guide.html" },
+    { "source": "/panel", "destination": "/panel.html" },
+    { "source": "/owner_panel", "destination": "/owner_panel.html" },
+    { "source": "/account", "destination": "/account.html" },
+    { "source": "/review", "destination": "/review.html" },
+    { "source": "/privacy_policy", "destination": "/privacy_policy.html" },
+    { "source": "/terms_and_condition", "destination": "/terms_and_condition.html" }
+  ]
+}
