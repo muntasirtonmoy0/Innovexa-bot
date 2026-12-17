@@ -9,7 +9,7 @@
 <body class="functional-mode">
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand-logo">
+      <a href="/" class="brand-logo">
         <div class="brand-emblem">IX</div>
         <div class="brand-text">
           <span class="brand-title">Innovbexa</span>
@@ -18,15 +18,16 @@
       </a>
 
       <nav class="nav-links">
-        <a href="index.html">Overview</a>
-        <a href="guide.html">Setup Guide</a>
-        <a href="review.html">Reviews</a>
-        <a href="panel.html">Control Panel</a>
-        <a href="owner_panel.html">Owner Console</a>
+        <a href="/">Overview</a>
+        <a href="/guide">Setup Guide</a>
+        <a href="/review">Reviews</a>
+        <a href="/panel">Control Panel</a>
+        <a href="/owner_panel">Owner Console</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="account.html" class="btn btn-primary">Account</a>
+        <button id="open-login-btn" type="button" class="btn btn-ghost">Auth Modal</button>
+        <a href="/account" class="btn btn-primary">Account</a>
       </div>
     </div>
   </header>
@@ -39,7 +40,7 @@
             <span class="mono-eyebrow">Identity & Credentials</span>
             <h1 class="dash-title">Account Settings</h1>
           </div>
-          <span class="badge badge-emerald">DISCORD OAUTH2 VERIFIED</span>
+          <span id="account-auth-badge" class="badge badge-emerald">DISCORD OAUTH2 VERIFIED</span>
         </div>
 
         <div class="bento-grid">
@@ -50,19 +51,19 @@
                 IX
               </div>
               <div>
-                <h2 style="font-family: var(--font-display); font-size: 19px;">Studio Lead</h2>
-                <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-slate);">@innovbexa_admin</span>
+                <h2 id="account-name" style="font-family: var(--font-display); font-size: 19px;">Studio Lead</h2>
+                <span id="account-handle" style="font-family: var(--font-mono); font-size: 12px; color: var(--text-slate);">@innovbexa_admin</span>
               </div>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-hairline); padding-top: 16px; font-size: 13px;">
               <div style="display: flex; justify-content: space-between;">
                 <span style="color: var(--text-muted);">Plan Tier</span>
-                <strong style="color: var(--accent-cyan);">Studio Enterprise</strong>
+                <strong id="account-tier" style="color: var(--accent-cyan);">Studio Enterprise</strong>
               </div>
               <div style="display: flex; justify-content: space-between;">
                 <span style="color: var(--text-muted);">Managed Guilds</span>
-                <strong>3 Active</strong>
+                <strong id="account-guilds">3 Active</strong>
               </div>
               <div style="display: flex; justify-content: space-between;">
                 <span style="color: var(--text-muted);">2FA Security</span>
@@ -116,6 +117,25 @@
   </div>
 
   <script src="app.js"></script>
+  <script type="module">
+    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
+    let currentProfile = null;
+    initAuthGuard({
+      onProfile: (p) => {
+        currentProfile = p;
+        if (p?.authenticated) {
+          document.getElementById("account-name").textContent = p.displayName;
+          document.getElementById("account-handle").textContent = p.email || p.uid;
+          document.getElementById("account-tier").textContent = p.allocation.label;
+          document.getElementById("account-guilds").textContent = `Up to ${p.allocation.maxGuilds} Guilds`;
+          document.getElementById("account-auth-badge").textContent = p.restricted ? "RESTRICTED ID" : "FIREBASE AUTH VERIFIED";
+        }
+      }
+    });
+    document.getElementById("open-login-btn")?.addEventListener("click", () => {
+      openAuthModal(currentProfile);
+    });
+  </script>
   <script>
     const tokenInput = document.getElementById('api-token-field');
     document.getElementById('toggle-token-btn')?.addEventListener('click', (e) => {
