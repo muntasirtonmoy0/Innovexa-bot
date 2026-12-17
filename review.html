@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Reviews — Innovbexa Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="tubes-canvas"></canvas>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-emblem">IX</div>
+        <div class="brand-text">
+          <span class="brand-title">Innovbexa</span>
+          <span class="brand-sub">Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Setup Guide</a>
+        <a href="review.html" class="active">Reviews</a>
+        <a href="panel.html">Control Panel</a>
+        <a href="owner_panel.html">Owner Console</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="account.html" class="btn btn-ghost">Account</a>
+        <a href="panel.html" class="btn btn-primary">Launch Panel</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <main class="workspace-main">
+      <div class="container">
+        <div class="band-eyebrow-row">
+          <span class="mono-eyebrow">Verified Server Owners</span>
+          <div class="hairline"></div>
+        </div>
+
+        <div class="band-header-grid">
+          <h1 class="band-title">Trusted by active Discord communities.</h1>
+          <p class="band-lede">
+            Read feedback from server administrators running Innovbexa Studio in production, or submit your own review below.
+          </p>
+        </div>
+
+        <div class="bento-grid" style="margin-bottom: 40px;">
+          <!-- Submit Review Form (Span 5) -->
+          <div class="glass-card col-span-5" style="padding: 24px;">
+            <span class="mono-eyebrow">Leave Feedback</span>
+            <h2 style="font-family: var(--font-display); font-size: 20px; margin: 6px 0 16px;">Rate Your Experience</h2>
+
+            <form id="review-form" style="display: flex; flex-direction: column; gap: 12px;">
+              <input id="rev-name" type="text" class="control-input" placeholder="Your Name or Discord Handle" required />
+              <input id="rev-server" type="text" class="control-input" placeholder="Server Name (e.g. Eternal SMP)" required />
+              <select id="rev-stars" class="control-select">
+                <option value="★★★★★">★★★★★ (5/5 — Exceptional)</option>
+                <option value="★★★★☆">★★★★☆ (4/5 — Great)</option>
+                <option value="★★★☆☆">★★★☆☆ (3/5 — Good)</option>
+              </select>
+              <textarea id="rev-text" class="control-input" rows="3" placeholder="How has Innovbexa Studio improved your server?" required></textarea>
+              <button type="submit" class="btn btn-primary">Publish Review</button>
+            </form>
+          </div>
+
+          <!-- Reviews List (Span 7) -->
+          <div id="reviews-container" class="col-span-7" style="display: flex; flex-direction: column; gap: 16px;">
+            <article class="glass-card" style="padding: 22px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <strong style="font-family: var(--font-display); font-size: 16px;">Ayman_0XD · Eternal SMP</strong>
+                <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">★★★★★</span>
+              </div>
+              <p style="color: var(--text-slate); font-size: 14px;">
+                "The anti-raid gate stopped a 200-bot wave before a single spam ping hit general chat. Having a calm, dark control panel makes staff work effortless."
+              </p>
+            </article>
+
+            <article class="glass-card" style="padding: 22px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <strong style="font-family: var(--font-display); font-size: 16px;">KairoDev · Horizon Network</strong>
+                <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">★★★★★</span>
+              </div>
+              <p style="color: var(--text-slate); font-size: 14px;">
+                "Slash command response time stays around 15ms even during peak weekend events. Best obsidian UI we have used for bot management."
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('review-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('rev-name').value.trim();
+      const server = document.getElementById('rev-server').value.trim();
+      const stars = document.getElementById('rev-stars').value;
+      const text = document.getElementById('rev-text').value.trim();
+
+      const card = document.createElement('article');
+      card.className = 'glass-card';
+      card.style.padding = '22px';
+      card.innerHTML = `
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <strong style="font-family: var(--font-display); font-size: 16px;">${name} · ${server}</strong>
+          <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">${stars}</span>
+        </div>
+        <p style="color: var(--text-slate); font-size: 14px;">"${text}"</p>
+      `;
+      document.getElementById('reviews-container')?.prepend(card);
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
