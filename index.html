@@ -27,7 +27,7 @@
   <!-- Fixed Top Navigation -->
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand-logo">
+      <a href="/" class="brand-logo">
         <div class="brand-emblem">IX</div>
         <div class="brand-text">
           <span class="brand-title">Innovbexa</span>
@@ -36,16 +36,17 @@
       </a>
 
       <nav class="nav-links">
-        <a href="index.html" class="active">Overview</a>
-        <a href="guide.html">Setup Guide</a>
-        <a href="review.html">Reviews</a>
-        <a href="panel.html">Control Panel</a>
-        <a href="owner_panel.html">Owner Console</a>
+        <a href="/" class="active">Overview</a>
+        <a href="/guide">Setup Guide</a>
+        <a href="/review">Reviews</a>
+        <a href="/panel">Control Panel</a>
+        <a href="/owner_panel">Owner Console</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="account.html" class="btn btn-ghost">Account</a>
-        <a href="panel.html" class="btn btn-primary">Launch Panel</a>
+        <button id="open-login-btn" type="button" class="btn btn-ghost">Sign In</button>
+        <a href="/account" class="btn btn-ghost">Account</a>
+        <a href="/panel" class="btn btn-primary">Launch Panel</a>
       </div>
     </div>
   </header>
@@ -69,8 +70,8 @@
             Innovbexa Studio pairs sub-20ms Discord automation with an obsidian glass control plane. Configure AutoMod, custom workflows, and shard telemetry without touching raw JSON.
           </p>
           <div class="hero-cta-group">
-            <a href="panel.html" class="btn btn-primary">Open Control Panel</a>
-            <a href="guide.html" class="btn btn-ghost">Read Setup Guide</a>
+            <a href="/panel" class="btn btn-primary">Open Control Panel</a>
+            <a href="/guide" class="btn btn-ghost">Read Setup Guide</a>
           </div>
         </div>
       </div>
@@ -239,7 +240,7 @@
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a href="index.html" class="brand-logo" style="margin-bottom: 14px;">
+            <a href="/" class="brand-logo" style="margin-bottom: 14px;">
               <div class="brand-emblem">IX</div>
               <div class="brand-text">
                 <span class="brand-title">Innovbexa</span>
@@ -253,17 +254,17 @@
 
           <div class="footer-links">
             <span class="mono-eyebrow" style="margin-bottom: 6px;">Navigation</span>
-            <a href="guide.html">Setup Guide</a>
-            <a href="panel.html">Control Panel</a>
-            <a href="owner_panel.html">Owner Console</a>
-            <a href="review.html">Community Reviews</a>
+            <a href="/guide">Setup Guide</a>
+            <a href="/panel">Control Panel</a>
+            <a href="/owner_panel">Owner Console</a>
+            <a href="/review">Community Reviews</a>
           </div>
 
           <div class="footer-links">
             <span class="mono-eyebrow" style="margin-bottom: 6px;">Legal & Account</span>
-            <a href="account.html">Account Settings</a>
-            <a href="privacy_policy.html">Privacy Policy</a>
-            <a href="terms_and_condition.html">Terms & Conditions</a>
+            <a href="/account">Account Settings</a>
+            <a href="/privacy_policy">Privacy Policy</a>
+            <a href="/terms_and_condition">Terms & Conditions</a>
           </div>
         </div>
 
@@ -276,5 +277,13 @@
   </div>
 
   <script src="app.js"></script>
+  <script type="module">
+    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
+    let currentProfile = null;
+    initAuthGuard({ onProfile: (p) => { currentProfile = p; } });
+    document.getElementById("open-login-btn")?.addEventListener("click", () => {
+      openAuthModal(currentProfile);
+    });
+  </script>
 </body>
 </html>
