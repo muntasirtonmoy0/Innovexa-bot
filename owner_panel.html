@@ -9,7 +9,7 @@
 <body class="functional-mode">
   <header class="navbar">
     <div class="nav-inner">
-      <a href="index.html" class="brand-logo">
+      <a href="/" class="brand-logo">
         <div class="brand-emblem">IX</div>
         <div class="brand-text">
           <span class="brand-title">Innovbexa</span>
@@ -18,16 +18,17 @@
       </a>
 
       <nav class="nav-links">
-        <a href="index.html">Overview</a>
-        <a href="guide.html">Setup Guide</a>
-        <a href="review.html">Reviews</a>
-        <a href="panel.html">Control Panel</a>
-        <a href="owner_panel.html" class="active">Owner Console</a>
+        <a href="/">Overview</a>
+        <a href="/guide">Setup Guide</a>
+        <a href="/review">Reviews</a>
+        <a href="/panel">Control Panel</a>
+        <a href="/owner_panel" class="active">Owner Console</a>
       </nav>
 
       <div class="nav-actions">
         <span class="badge badge-indigo">ROOT ACCESS</span>
-        <a href="account.html" class="btn btn-ghost">Account</a>
+        <button id="open-login-btn" type="button" class="btn btn-ghost">Auth</button>
+        <a href="/account" class="btn btn-ghost">Account</a>
       </div>
     </div>
   </header>
@@ -156,6 +157,18 @@
   </div>
 
   <script src="app.js"></script>
+  <script type="module">
+    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
+    let currentProfile = null;
+    initAuthGuard({
+      requireAuth: true,
+      requireOwner: true,
+      onProfile: (p) => { currentProfile = p; }
+    });
+    document.getElementById("open-login-btn")?.addEventListener("click", () => {
+      openAuthModal(currentProfile);
+    });
+  </script>
   <script>
     const statusMsg = document.getElementById('owner-status-msg');
     const setStatus = (txt) => {
