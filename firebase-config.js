@@ -7,8 +7,13 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Innovbexa Studio Bot — Firebase Configuration
 export const firebaseConfig = {
   apiKey: "AIzaSyAG1CY7bKpuRpEetx21Hc9F8pXFhuN60TI",
   authDomain: "innovexa-studio-bot.firebaseapp.com",
@@ -20,35 +25,21 @@ export const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-
-// Safe Analytics init (prevents errors in browsers with ad-blockers or localhost)
-export let analytics = null;
-isAnalyticsSupported().then((supported) => {
-  if (supported) {
-    analytics = getAnalytics(app);
-  }
-});
-
 export const auth = getAuth(app);
+export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
-// =========================================================
-// ID RECOGNITION, RESTRICTIONS & RESOURCE ALLOCATIONS
-// =========================================================
+export let analytics = null;
+isAnalyticsSupported().then((supported) => {
+  if (supported) analytics = getAnalytics(app);
+});
 
-// Add your real Firebase Auth UID or Google email here after signing in once
-export const OWNER_IDS = new Set([
-  "REPLACE_WITH_OWNER_FIREBASE_UID"
-]);
+// Root owner email gets full permissions automatically
+export const ROOT_OWNER_EMAIL = "muntasirtonmoy10@gmail.com";
 
-export const ADMIN_IDS = new Set([
-  "REPLACE_WITH_ADMIN_FIREBASE_UID"
-]);
-
-// Restricted UIDs or emails blocked from dashboard/panel access
-export const RESTRICTED_IDS = new Set([
-  "REPLACE_WITH_BLOCKED_UID"
+export const RESTRICTED_EMAILS = new Set([
+  // Add blocked emails in lowercase if needed
 ]);
 
 export const TIER_ALLOCATIONS = {
@@ -58,108 +49,152 @@ export const TIER_ALLOCATIONS = {
     maxGuilds: 999,
     maxWebhooks: 100,
     rateLimitPerMin: 600,
-    canAccessOwnerConsole: true,
-    canAccessPanel: true
+    canAccessPanel: true,
+    canAccessServerOwnerPanel: true,
+    canAccessMasterAdmin: true,
+    allowedSections: ["orders", "support", "stock", "coupons", "reviews", "gallery", "upload", "owner"]
   },
-  admin: {
-    role: "admin",
-    label: "Verified Admin",
+  staff: {
+    role: "staff",
+    label: "Authorized Staff",
     maxGuilds: 25,
     maxWebhooks: 25,
     rateLimitPerMin: 180,
-    canAccessOwnerConsole: false,
-    canAccessPanel: true
+    canAccessPanel: true,
+    canAccessServerOwnerPanel: true,
+    canAccessMasterAdmin: true,
+    allowedSections: []
   },
   standard: {
     role: "standard",
-    label: "Standard Member",
+    label: "Server Owner / Member",
     maxGuilds: 3,
     maxWebhooks: 5,
     rateLimitPerMin: 60,
-    canAccessOwnerConsole: false,
-    canAccessPanel: true
+    canAccessPanel: true,
+    canAccessServerOwnerPanel: true,
+    canAccessMasterAdmin: false,
+    allowedSections: []
   },
   restricted: {
     role: "restricted",
-    label: "Restricted ID",
+    label: "Restricted",
     maxGuilds: 0,
     maxWebhooks: 0,
     rateLimitPerMin: 0,
-    canAccessOwnerConsole: false,
-    canAccessPanel: false
+    canAccessPanel: false,
+    canAccessServerOwnerPanel: false,
+    canAccessMasterAdmin: false,
+    allowedSections: []
   },
   guest: {
     role: "guest",
-    label: "Unauthenticated",
+    label: "Guest",
     maxGuilds: 0,
     maxWebhooks: 0,
     rateLimitPerMin: 15,
-    canAccessOwnerConsole: false,
-    canAccessPanel: false
+    canAccessPanel: false,
+    canAccessServerOwnerPanel: false,
+    canAccessMasterAdmin: false,
+    allowedSections: []
   }
 };
 
-/**
- * Recognizes a Firebase user by UID/email and returns identity,
- * restriction flags, and resource allocations.
- */
-export function resolveUserProfile(user) {
+export async function resolveUserProfileWithRole(user) {
   if (!user) {
     return {
       authenticated: false,
       uid: null,
-      email: null,
+      email: "",
       displayName: "Guest",
       photoURL: null,
-      recognized: false,
+      isOwner: false,
+      isStaff: false,
       restricted: false,
-      restrictionReason: null,
+      roleTitle: "Guest",
+      allowedSections: [],
       allocation: TIER_ALLOCATIONS.guest
     };
   }
 
-  const uid = user.uid;
-  const email = (user.email || "").toLowerCase();
-  const isRestricted = RESTRICTED_IDS.has(uid) || RESTRICTED_IDS.has(email);
+  const email = (user.email || "").toLowerCase().trim();
 
-  if (isRestricted) {
+  if (RESTRICTED_EMAILS.has(email)) {
     return {
       authenticated: true,
-      uid,
+      uid: user.uid,
       email,
       displayName: user.displayName || "Restricted User",
       photoURL: user.photoURL || null,
-      recognized: true,
+      isOwner: false,
+      isStaff: false,
       restricted: true,
-      restrictionReason: "Account ID is currently restricted from workspace resources.",
+      roleTitle: "Restricted",
+      allowedSections: [],
       allocation: TIER_ALLOCATIONS.restricted
     };
   }
 
-  const isOwner = OWNER_IDS.has(uid) || OWNER_IDS.has(email);
-  const isAdmin = ADMIN_IDS.has(uid) || ADMIN_IDS.has(email);
-  const allocation = isOwner
-    ? TIER_ALLOCATIONS.owner
-    : isAdmin
-      ? TIER_ALLOCATIONS.admin
-      : TIER_ALLOCATIONS.standard;
+  if (email === ROOT_OWNER_EMAIL) {
+    return {
+      authenticated: true,
+      uid: user.uid,
+      email,
+      displayName: user.displayName || "Studio Owner",
+      photoURL: user.photoURL || null,
+      isOwner: true,
+      isStaff: true,
+      restricted: false,
+      roleTitle: "Studio Owner",
+      allowedSections: TIER_ALLOCATIONS.owner.allowedSections,
+      allocation: TIER_ALLOCATIONS.owner
+    };
+  }
+
+  let staffDoc = null;
+  try {
+    const snap = await getDoc(doc(db, "admin_roles", email));
+    if (snap.exists()) staffDoc = snap.data();
+  } catch (_) {}
+
+  if (staffDoc && Array.isArray(staffDoc.allowedSections) && staffDoc.allowedSections.length > 0) {
+    return {
+      authenticated: true,
+      uid: user.uid,
+      email,
+      displayName: user.displayName || email.split("@")[0],
+      photoURL: user.photoURL || null,
+      isOwner: false,
+      isStaff: true,
+      restricted: false,
+      roleTitle: staffDoc.roleTitle || "Staff Admin",
+      allowedSections: staffDoc.allowedSections,
+      allocation: {
+        ...TIER_ALLOCATIONS.staff,
+        label: staffDoc.roleTitle || "Staff Admin",
+        allowedSections: staffDoc.allowedSections
+      }
+    };
+  }
 
   return {
     authenticated: true,
-    uid,
+    uid: user.uid,
     email,
-    displayName: user.displayName || "Discord Operator",
+    displayName: user.displayName || email.split("@")[0] || "Operator",
     photoURL: user.photoURL || null,
-    recognized: isOwner || isAdmin,
+    isOwner: false,
+    isStaff: false,
     restricted: false,
-    restrictionReason: null,
-    allocation
+    roleTitle: "Server Owner",
+    allowedSections: [],
+    allocation: TIER_ALLOCATIONS.standard
   };
 }
 
 export async function loginWithGoogle() {
-  const credential = await signInWithPopup(auth, googleProvider);
-  return resolveUserProfile(credential.user);
+  const cred = await signInWithPopup(auth, googleProvider);
+  return resolveUserProfileWithRole(cred.user);
 }
 
 export async function logoutUser() {
@@ -167,7 +202,25 @@ export async function logoutUser() {
 }
 
 export function subscribeToAuthProfile(callback) {
+  let unsubRole = null;
   return onAuthStateChanged(auth, (user) => {
-    callback(resolveUserProfile(user));
+    if (unsubRole) {
+      unsubRole();
+      unsubRole = null;
+    }
+    if (!user || !user.email) {
+      resolveUserProfileWithRole(null).then(callback);
+      return;
+    }
+    const email = user.email.toLowerCase().trim();
+    if (email === ROOT_OWNER_EMAIL) {
+      resolveUserProfileWithRole(user).then(callback);
+      return;
+    }
+    unsubRole = onSnapshot(
+      doc(db, "admin_roles", email),
+      async () => callback(await resolveUserProfileWithRole(user)),
+      async () => callback(await resolveUserProfileWithRole(user))
+    );
   });
 }
