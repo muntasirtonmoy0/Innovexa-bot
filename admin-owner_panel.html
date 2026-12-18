@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innovexa Studio | Master Administration &amp; Owner Panel</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Freeze all card hover lifts & 3D mouse tilt exclusively in Admin Panel */
+    #admin-panel .card,
+    #admin-panel .card:hover,
+    #admin-locked,
+    #admin-locked:hover {
+      transform: none !important;
+      transition: border-color 0.2s ease !important;
+      box-shadow: none !important;
+      will-change: auto !important;
+    }
+
+    .admin-tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    .admin-tab {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-hairline);
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      color: var(--text-slate);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transform: none !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-tab:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transform: none !important;
+    }
+
+    .admin-tab.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .admin-tab.owner-tab {
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fbbf24;
+    }
+
+    .admin-tab.owner-tab.active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    .status-select {
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .inv-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem 1rem;
+      padding: 0.9rem 1rem;
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+    }
+
+    /* Owner Permission Checkboxes Grid */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .perm-check-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .perm-check-label:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .perm-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .perm-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--accent-cyan);
+      margin: 2px 3px 2px 0;
+    }
+
+    .log-section-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #a5b4fc;
+      white-space: nowrap;
+    }
+
+    .team-avatar-mini {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      font-size: 0.95rem;
+    }
+
+    .admin-chat-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.25rem;
+      height: 560px;
+    }
+
+    .admin-ticket-list {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      background: rgba(10, 11, 16, 0.45);
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-ticket-card {
+      padding: 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+
+    .admin-ticket-card.active,
+    .admin-ticket-card:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .admin-chat-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      background: rgba(10, 11, 16, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .admin-chat-messages {
+      flex-grow: 1;
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-bubble {
+      max-width: 75%;
+      padding: 0.7rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .admin-bubble.client {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-hairline);
+      color: #fff;
+    }
+
+    .admin-bubble.staff {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+    }
+
+    /* Custom Centered Admin Confirmation & Status Modal */
+    .admin-dialog-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: adminFadeIn 0.22s ease forwards;
+    }
+
+    .admin-dialog-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(165deg, rgba(22, 25, 40, 0.97), rgba(11, 13, 22, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 2.2rem 1.85rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(56, 189, 248, 0.12);
+      animation: adminPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .admin-dialog-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 1.15rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+    }
+
+    .admin-dialog-icon.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 2px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.2);
+    }
+
+    .admin-dialog-icon.success {
+      background: rgba(52, 211, 153, 0.14);
+      border: 2px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.2);
+    }
+
+    .admin-dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 1.5rem;
+    }
+
+    .admin-dialog-actions button {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger-solid {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-danger-solid:hover {
+      opacity: 0.92;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-slate);
+      margin-bottom: 0.4rem;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(10, 11, 16, 0.78);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      color: #fff;
+      padding: 0.65rem 0.85rem;
+      font-family: inherit;
+    }
+
+    @keyframes adminFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes adminPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 840px) {
+      .admin-chat-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .admin-ticket-list {
+        max-height: 240px;
+      }
+      .admin-chat-box {
+        height: 440px;
+      }
+    }
+  </style>
+</head>
+<body class="functional-mode">
+  <div id="navbar-mount"></div>
+
+  <div class="page-wrapper">
+    <main class="workspace-main">
+      <section class="container reveal">
+        <!-- Unauthorized Screen -->
+        <div id="admin-locked" class="glass-card card" style="text-align:center; padding:3.5rem 1.5rem; display:block;">
+          <div style="font-size:2.5rem; margin-bottom:0.75rem;">🛡️</div>
+          <h2 id="locked-title" style="font-size:1.6rem; color:#fff; margin-bottom:0.5rem;">Admin Access Restricted</h2>
+          <p id="locked-desc" style="color:var(--text-slate); max-width:440px; margin:0 auto 1.5rem; line-height:1.5;">
+            You must be signed in with the Owner account or an authorized Staff email to access this control center.
+          </p>
+          <button id="admin-login-btn" class="btn btn-primary">Sign In with Authorized Account</button>
+        </div>
+
+        <!-- Admin Panel View -->
+        <div id="admin-panel" style="display:none;">
+          <div class="glass-card card" style="padding:1.4rem; margin-bottom: 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h2 style="font-size:1.4rem; color:#fff;">Control Center</h2>
+              <div id="admin-identity" style="color:var(--accent-cyan); font-size:0.85rem;">Verifying permissions...</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <a href="/profile" class="btn btn-ghost" style="padding:0.4rem 0.85rem; font-size:0.8rem;">View Profile</a>
+              <span id="role-badge" class="badge badge-emerald">Authorized Staff</span>
+            </div>
+          </div>
+
+          <div class="admin-tab-bar" id="admin-tab-bar">
+            <button class="admin-tab" data-tab="orders">Manage Orders</button>
+            <button class="admin-tab" data-tab="support">
+              Support Chats <span id="unread-support-badge" style="display:none; background:#ef4444; color:#fff; font-size:0.7rem; padding:1px 6px; border-radius:99px;">0</span>
+            </button>
+            <button class="admin-tab" data-tab="stock">Stock &amp; Discounts</button>
+            <button class="admin-tab" data-tab="coupons">Coupons &amp; Generator</button>
+            <button class="admin-tab" data-tab="reviews">Moderate Reviews</button>
+            <button class="admin-tab" data-tab="gallery">Manage Gallery</button>
+            <button class="admin-tab" data-tab="upload">Quick Upload</button>
+            <button class="admin-tab owner-tab" data-tab="owner" style="display:none;">👑 Owner Panel</button>
+          </div>
+
+          <!-- OWNER PANEL (Exclusive to Root Owner) -->
+          <div id="tab-owner" class="glass-card card" style="padding: 1.8rem; display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.4rem;">
+              <h3 style="font-size:1.25rem; color:#fbbf24;">👑 Owner Panel — Staff Permissions, About Team &amp; Audit History</h3>
+              <span style="font-size:0.78rem; color:var(--text-slate);">Owner: <strong style="color:#fff;">muntasirtonmoy10@gmail.com</strong></span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-slate); margin-bottom:1.5rem;">
+              Grant admin panel access, manage Owner &amp; Staff profiles displayed on the About page, and monitor every action performed by any admin.
+            </p>
+
+            <!-- 1. Staff Panel Access Permissions Form -->
+            <form id="owner-role-form" style="background:rgba(255,255,255,0.02); padding:1.35rem; border-radius:14px; border:1px solid rgba(251,191,36,0.25); margin-bottom:1.75rem;">
+              <h4 style="font-size:1rem; color:#fbbf24; margin-bottom:0.85rem;">1. Admin Panel Access &amp; Section Permissions</h4>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+                <div>
+                  <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Staff Member Email *</label>
+                  <input type="email" id="staff-email-input" class="form-input" placeholder="e.g. moderator@gmail.com" required />
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Staff Role / Label</label>
+                  <input type="text" id="staff-label-input" class="form-input" placeholder="e.g. Support Agent / Order Manager" />
+                </div>
+              </div>
+
+              <div style="margin-top:1.1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <label style="font-size:0.82rem; font-weight:600; color:#fff;">Allowed Sections for This Admin:</label>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" id="perm-select-all" class="btn btn-ghost" style="padding:0.25rem 0.65rem; font-size:0.74rem;">Select All</button>
+                    <button type="button" id="perm-clear-all" class="btn btn-ghost" style="padding:0.25rem 0.65rem; font-size:0.74rem;">Clear</button>
+                  </div>
+                </div>
+
+                <div class="perm-grid">
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="orders" /> Manage Orders</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="support" /> Support Chats</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="stock" /> Stock &amp; Discounts</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="coupons" /> Coupons &amp; Generator</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="reviews" /> Moderate Reviews</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="gallery" /> Manage Gallery</label>
+                  <label class="perm-check-label"><input type="checkbox" name="perm-section" value="upload" /> Quick Upload</label>
+                </div>
+              </div>
+
+              <button type="submit" id="save-staff-role-btn" class="btn btn-primary" style="padding:0.7rem 1.4rem;">
+                Save Admin Permissions
+              </button>
+            </form>
+
+            <h4 style="font-size:1.05rem; color:#fff; margin-bottom:0.85rem;">Authorized Admins &amp; Permissions</h4>
+            <div style="overflow-x:auto; margin-bottom:2.5rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Admin Email</th>
+                    <th>Role Title</th>
+                    <th>Permitted Sections</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-staff-body"></tbody>
+              </table>
+            </div>
+
+            <!-- 2. ABOUT PAGE — OWNER / FOUNDER & STAFF PROFILES MANAGER -->
+            <div style="border-top:1px solid var(--border-hairline); padding-top:1.75rem; margin-bottom:2.5rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.4rem;">
+                <h4 style="font-size:1.1rem; color:#fff;">👥 About Page — Owner / Founder &amp; Staff Profiles</h4>
+                <a href="/about" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:0.35rem 0.8rem; font-size:0.76rem; color:var(--accent-cyan);">
+                  Preview About Page &rarr;
+                </a>
+              </div>
+              <p style="font-size:0.82rem; color:var(--text-slate); margin-bottom:1.25rem;">
+                Add or edit the Founder/Owner card and Staff member cards shown publicly on <code style="color:var(--accent-cyan);">/about</code>.
+              </p>
+
+              <form id="about-team-form" style="background:rgba(255,255,255,0.02); padding:1.35rem; border-radius:14px; border:1px solid rgba(56,189,248,0.25); margin-bottom:1.5rem;">
+                <input type="hidden" id="team-member-id" value="" />
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Profile Type *</label>
+                    <select id="team-member-type" class="form-input">
+                      <option value="owner">👑 Owner / Founder</option>
+                      <option value="staff">🛡️ Staff / Team Member</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Full Name *</label>
+                    <input type="text" id="team-member-name" class="form-input" placeholder="e.g. Muntasir Shahriar Tonmoy" required />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Role / Designation *</label>
+                    <input type="text" id="team-member-role" class="form-input" placeholder="e.g. Founder & Lead Full-Stack Engineer" required />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Display Order (1 = First)</label>
+                    <input type="number" id="team-member-order" class="form-input" value="1" min="1" max="99" />
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-top:1rem;">
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Skills / Tags (comma-separated)</label>
+                    <input type="text" id="team-member-skills" class="form-input" placeholder="e.g. Full-Stack Web, Discord.js, Firebase" />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Avatar Image URL (Optional)</label>
+                    <input type="url" id="team-member-avatar-url" class="form-input" placeholder="https://..." />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Or Upload Avatar Photo</label>
+                    <input type="file" id="team-member-avatar-file" class="form-input" accept="image/*" />
+                  </div>
+                </div>
+
+                <div style="margin-top:1rem;">
+                  <label style="display:block; font-size:0.8rem; color:var(--text-slate); margin-bottom:0.4rem;">Short Bio / Description *</label>
+                  <textarea id="team-member-bio" class="form-input" style="min-height:80px;" required></textarea>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:1.1rem;">
+                  <button type="submit" id="save-team-member-btn" class="btn btn-primary">+ Add / Save Profile to About Page</button>
+                  <button type="button" id="cancel-team-edit-btn" class="btn btn-ghost" style="display:none;">Cancel Edit</button>
+                </div>
+              </form>
+
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Avatar</th>
+                      <th>Type</th>
+                      <th>Name &amp; Role</th>
+                      <th>Skills</th>
+                      <th>Order</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owner-team-body">
+                    <tr><td colspan="6" style="text-align:center; color:var(--text-slate); padding:1.5rem;">Loading About page profiles...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. LIVE ADMIN ACTIVITY & AUDIT HISTORY -->
+            <div style="border-top:1px solid var(--border-hairline); padding-top:1.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
+                <div>
+                  <h4 style="font-size:1.1rem; color:#fff;">📜 Live Admin Activity &amp; Audit History</h4>
+                  <p style="font-size:0.8rem; color:var(--text-slate); margin-top:2px;">Real-time log of actions performed by any admin.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <select id="log-admin-filter" class="form-input" style="min-width:210px;">
+                    <option value="all">Filter: All Admins</option>
+                  </select>
+                  <button type="button" id="clear-admin-logs-btn" class="btn btn-danger" style="padding:0.42rem 0.85rem; font-size:0.78rem;">Clear History</button>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto; max-height:460px; overflow-y:auto; border:1px solid var(--border-hairline); border-radius:12px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Admin</th>
+                      <th>Section</th>
+                      <th>Action Performed</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owner-audit-logs-body">
+                    <tr><td colspan="4" style="text-align:center; color:var(--text-slate); padding:1.5rem;">Loading activity logs...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Support Chats Section -->
+          <div id="tab-support" class="glass-card card" style="padding: 1.8rem; display:none;">
+            <h3 style="font-size:1.2rem; margin-bottom:0.35rem;">Live Customer Care &amp; Support Inbox</h3>
+            <div class="admin-chat-grid">
+              <div id="admin-tickets-list" class="admin-ticket-list"></div>
+              <div class="admin-chat-box">
+                <div id="admin-chat-empty" style="margin:auto; text-align:center; color:var(--text-slate); padding:2rem;">Select a client conversation to view messages and reply.</div>
+                <div id="admin-chat-active" style="display:none; flex-direction:column; height:100%;">
+                  <div style="padding:0.9rem 1.2rem; border-bottom:1px solid var(--border-hairline); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                      <div id="admin-chat-user-title" style="font-weight:700; color:#fff;">Client Name</div>
+                      <div id="admin-chat-cat-sub" style="font-size:0.78rem; color:var(--accent-cyan);">Category</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                      <button id="admin-close-ticket-btn" class="btn btn-ghost" style="padding:0.3rem 0.7rem; font-size:0.75rem;">Close Ticket</button>
+                      <button id="admin-del-ticket-btn" class="btn btn-danger" style="padding:0.3rem 0.7rem; font-size:0.75rem;">Delete</button>
+                    </div>
+                  </div>
+                  <div id="admin-chat-messages" class="admin-chat-messages"></div>
+                  <form id="admin-chat-reply-form" style="padding:0.85rem; border-top:1px solid var(--border-hairline); display:flex; gap:8px;">
+                    <input type="text" id="admin-reply-input" class="form-input" placeholder="Reply to client..." autocomplete="off" required />
+                    <button type="submit" class="btn btn-primary">Reply</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stock, Coupons, Upload, Orders, Reviews, Gallery -->
+          <div id="tab-stock" class="glass-card card" style="padding:1.8rem; display:none; overflow-x:auto;">
+            <table class="data-table"><thead><tr><th>Service</th><th>Base</th><th>Discount %</th><th>Live</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="admin-stock-body"></tbody></table>
+          </div>
+
+          <div id="tab-coupons" class="glass-card card" style="padding:1.8rem; display:none;">
+            <form id="coupon-create-form" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:1.5rem;">
+              <div style="display:flex; gap:6px;"><input type="text" id="new-coupon-code" class="form-input" placeholder="CODE" required /><button type="button" id="gen-coupon-btn" class="btn btn-ghost">🎲</button></div>
+              <select id="new-coupon-type" class="form-input"><option value="percent">%</option><option value="fixed">$ USD</option></select>
+              <input type="number" id="new-coupon-value" class="form-input" placeholder="Value" min="1" required />
+              <input type="number" id="new-coupon-max-uses" class="form-input" placeholder="Max Uses (0=∞)" min="0" />
+              <input type="date" id="new-coupon-expiry" class="form-input" />
+              <button type="submit" id="save-coupon-btn" class="btn btn-primary">+ Create</button>
+            </form>
+            <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Left</th><th>Max</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-coupons-body"></tbody></table></div>
+          </div>
+
+          <div id="tab-upload" class="glass-card card" style="padding:1.8rem; display:none;">
+            <form id="admin-quick-upload-form" style="max-width:540px;">
+              <div class="form-group"><label>Title</label><input type="text" id="admin-item-title" class="form-input" required /></div>
+              <div class="form-group"><label>Description</label><textarea id="admin-item-desc" class="form-input" required></textarea></div>
+              <div class="form-group"><label>Category</label><select id="admin-item-category" class="form-input"><option value="Discord Bots">Discord Bots</option><option value="Web Development">Web Development</option></select></div>
+              <div class="form-group"><label>Image</label><input type="file" id="admin-item-file" class="form-input" accept="image/*" required /></div>
+              <button type="submit" id="admin-upload-submit-btn" class="btn btn-primary" style="width:100%;">Upload &amp; Publish</button>
+            </form>
+          </div>
+
+          <div id="tab-orders" class="glass-card card" style="padding:1.8rem; display:none; overflow-x:auto;">
+            <table class="data-table"><thead><tr><th>Invoice</th><th>Client</th><th>Services</th><th>Payment</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-orders-body"></tbody></table>
+          </div>
+
+          <div id="tab-reviews" class="glass-card card" style="padding:1.8rem; display:none; overflow-x:auto;">
+            <table class="data-table"><thead><tr><th>User</th><th>Rating</th><th>Service</th><th>Comment</th><th>Photo</th><th>Actions</th></tr></thead><tbody id="admin-reviews-body"></tbody></table>
+          </div>
+
+          <div id="tab-gallery" class="glass-card card" style="padding:1.8rem; display:none; overflow-x:auto;">
+            <table class="data-table"><thead><tr><th>Preview</th><th>Title</th><th>Category</th><th>Author</th><th>Actions</th></tr></thead><tbody id="admin-gallery-body"></tbody></table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Admin Detailed Invoice Modal -->
+  <div id="admin-invoice-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(8px); z-index:99999; align-items:center; justify-content:center; padding:1rem;">
+    <div class="glass-card" style="width:100%; max-width:580px; padding:1.5rem; position:relative;">
+      <button id="admin-inv-close-btn" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;">&times;</button>
+      <div id="admin-invoice-content"></div>
+      <button onclick="window.print()" class="btn btn-ghost" style="width:100%; margin-top:1rem;">🖨️ Print Invoice</button>
+    </div>
+  </div>
+
+  <!-- Custom Centered Admin Confirmation Dialog -->
+  <div id="admin-dialog-modal" class="admin-dialog-overlay">
+    <div class="admin-dialog-card">
+      <div id="admin-dialog-icon" class="admin-dialog-icon danger">!</div>
+      <h3 id="admin-dialog-title" style="font-size:1.35rem; font-weight:800; color:#fff; margin-bottom:0.4rem;">Confirm Action</h3>
+      <p id="admin-dialog-message" style="font-size:0.88rem; color:var(--text-slate); line-height:1.5;"></p>
+      <div class="admin-dialog-actions">
+        <button type="button" id="admin-dialog-cancel-btn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="admin-dialog-confirm-btn" class="btn-danger-solid">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script type="module">
+    import { renderNavbar } from "./navbar.js";
+    import { auth, db, ROOT_OWNER_EMAIL } from "./firebase-config.js";
+    import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { openAuthModal } from "./auth-modal.js";
+
+    renderNavbar("#navbar-mount");
+
+    const SECTION_LABELS = {
+      orders: "Manage Orders",
+      support: "Support Chats",
+      stock: "Stock & Discounts",
+      coupons: "Coupons & Generator",
+      reviews: "Moderate Reviews",
+      gallery: "Manage Gallery",
+      upload: "Quick Upload"
+    };
+    const ALL_MANAGEABLE_TABS = Object.keys(SECTION_LABELS);
+    let activeRoleTitle = "Staff Admin";
+
+    const lockedView = document.getElementById("admin-locked");
+    const lockedTitle = document.getElementById("locked-title");
+    const lockedDesc = document.getElementById("locked-desc");
+    const panelView = document.getElementById("admin-panel");
+    const adminIdentity = document.getElementById("admin-identity");
+    const roleBadge = document.getElementById("role-badge");
+    document.getElementById("admin-login-btn").onclick = () => openAuthModal();
+
+    const dialogModal = document.getElementById("admin-dialog-modal");
+    function showAdminDialog({ title, message, confirmText = "Confirm", cancelText = "Cancel", type = "danger", showCancel = true }) {
+      return new Promise((resolve) => {
+        document.getElementById("admin-dialog-title").textContent = title;
+        document.getElementById("admin-dialog-message").textContent = message;
+        const confirmBtn = document.getElementById("admin-dialog-confirm-btn");
+        const cancelBtn = document.getElementById("admin-dialog-cancel-btn");
+        const icon = document.getElementById("admin-dialog-icon");
+        confirmBtn.textContent = confirmText;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.style.display = showCancel ? "inline-flex" : "none";
+        icon.className = `admin-dialog-icon ${type === "success" ? "success" : "danger"}`;
+        icon.textContent = type === "success" ? "✓" : "!";
+        dialogModal.style.display = "flex";
+        const done = (val) => {
+          dialogModal.style.display = "none";
+          confirmBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+        confirmBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
+    }
+
+    async function logAdminAction(section, actionText) {
+      const user = auth.currentUser;
+      if (!user?.email) return;
+      const emailLower = user.email.toLowerCase().trim();
+      await addDoc(collection(db, "admin_logs"), {
+        adminEmail: emailLower,
+        adminName: user.displayName || emailLower.split("@")[0],
+        roleTitle: emailLower === ROOT_OWNER_EMAIL ? "Studio Owner" : activeRoleTitle,
+        section,
+        action: actionText,
+        createdAt: serverTimestamp()
+      }).catch(() => {});
+    }
+
+    const allTabs = ["orders", "support", "stock", "coupons", "reviews", "gallery", "upload", "owner"];
+    let currentActiveTab = null;
+    function activateTab(tabName) {
+      currentActiveTab = tabName;
+      document.querySelectorAll(".admin-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tabName));
+      allTabs.forEach((tName) => {
+        const el = document.getElementById(`tab-${tName}`);
+        if (el) el.style.display = tName === tabName ? "block" : "none";
+      });
+    }
+    document.querySelectorAll(".admin-tab").forEach((t) => (t.onclick = () => activateTab(t.dataset.tab)));
+
+    function applyAllowedSections(allowedTabs, isOwner, roleLabel) {
+      const visible = isOwner ? [...ALL_MANAGEABLE_TABS, "owner"] : allowedTabs;
+      activeRoleTitle = isOwner ? "Studio Owner" : (roleLabel || "Staff Admin");
+      document.querySelectorAll(".admin-tab").forEach((btn) => {
+        btn.style.display = visible.includes(btn.dataset.tab) ? "inline-flex" : "none";
+      });
+      roleBadge.textContent = isOwner ? "👑 Studio Owner" : `🛡️ ${activeRoleTitle}`;
+      if (!currentActiveTab || !visible.includes(currentActiveTab)) activateTab(visible[0]);
+    }
+
+    let unsubRoleDoc = null;
+    let listenersStarted = false;
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubRoleDoc) { unsubRoleDoc(); unsubRoleDoc = null; }
+      if (!user?.email) {
+        lockedView.style.display = "block";
+        panelView.style.display = "none";
+        return;
+      }
+      const emailLower = user.email.toLowerCase().trim();
+      if (emailLower === ROOT_OWNER_EMAIL) {
+        lockedView.style.display = "none";
+        panelView.style.display = "block";
+        adminIdentity.textContent = `Logged in as Owner: ${user.email}`;
+        applyAllowedSections(ALL_MANAGEABLE_TABS, true, "Studio Owner");
+        if (!listenersStarted) {
+          listenersStarted = true;
+          listenOwnerStaff();
+          listenAuditLogs();
+        }
+        return;
+      }
+      unsubRoleDoc = onSnapshot(doc(db, "admin_roles", emailLower), (snap) => {
+        const permitted = snap.exists() && Array.isArray(snap.data().allowedSections)
+          ? snap.data().allowedSections.filter((s) => ALL_MANAGEABLE_TABS.includes(s))
+          : [];
+        if (!permitted.length) {
+          lockedView.style.display = "block";
+          panelView.style.display = "none";
+          lockedTitle.textContent = "No Admin Permissions Assigned";
+          lockedDesc.textContent = `${user.email} does not have active sections enabled.`;
+          return;
+        }
+        lockedView.style.display = "none";
+        panelView.style.display = "block";
+        adminIdentity.textContent = `Logged in as Staff: ${user.email}`;
+        applyAllowedSections(permitted, false, snap.data().roleTitle || "Staff Admin");
+      });
+    });
+
+    document.getElementById("perm-select-all").onclick = () => document.querySelectorAll('input[name="perm-section"]').forEach((c) => (c.checked = true));
+    document.getElementById("perm-clear-all").onclick = () => document.querySelectorAll('input[name="perm-section"]').forEach((c) => (c.checked = false));
+
+    document.getElementById("owner-role-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("staff-email-input").value.trim().toLowerCase();
+      const roleTitle = document.getElementById("staff-label-input").value.trim() || "Staff Admin";
+      const checkedSections = Array.from(document.querySelectorAll('input[name="perm-section"]:checked')).map((c) => c.value);
+      if (!email || !checkedSections.length) return;
+      await setDoc(doc(db, "admin_roles", email), {
+        email, roleTitle, allowedSections: checkedSections, updatedBy: ROOT_OWNER_EMAIL, updatedAt: serverTimestamp()
+      }, { merge: true });
+      await logAdminAction("Owner Panel", `Updated ${email} → [${checkedSections.join(", ")}]`);
+      e.target.reset();
+      await showAdminDialog({ title: "Permissions Saved", message: `${email} updated.`, confirmText: "Done", type: "success", showCancel: false });
+    };
+
+    function listenOwnerStaff() {
+      onSnapshot(query(collection(db, "admin_roles"), orderBy("updatedAt", "desc")), (snap) => {
+        const tbody = document.getElementById("owner-staff-body");
+        tbody.innerHTML = snap.empty
+          ? `<tr><td colspan="4" style="text-align:center; color:var(--text-slate);">No delegated staff added yet.</td></tr>`
+          : "";
+        snap.forEach((d) => {
+          const s = d.data();
+          const pills = (s.allowedSections || []).map((k) => `<span class="perm-pill">${SECTION_LABELS[k] || k}</span>`).join("");
+          tbody.insertAdjacentHTML("beforeend", `
+            <tr>
+              <td><strong>${s.email}</strong></td>
+              <td>${s.roleTitle || "Staff Admin"}</td>
+              <td>${pills}</td>
+              <td><button class="btn btn-danger revoke-btn" data-email="${s.email}" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Revoke</button></td>
+            </tr>
+          `);
+        });
+        tbody.querySelectorAll(".revoke-btn").forEach((b) => (b.onclick = async () => {
+          await deleteDoc(doc(db, "admin_roles", b.dataset.email));
+          await logAdminAction("Owner Panel", `Revoked access for ${b.dataset.email}`);
+        }));
+      });
+    }
+
+    function listenAuditLogs() {
+      onSnapshot(query(collection(db, "admin_logs"), orderBy("createdAt", "desc"), limit(150)), (snap) => {
+        const tbody = document.getElementById("owner-audit-logs-body");
+        const rows = [];
+        snap.forEach((d) => rows.push(d.data()));
+        tbody.innerHTML = rows.length
+          ? rows.map((l) => `
+              <tr>
+                <td>${l.createdAt?.toDate ? l.createdAt.toDate().toLocaleTimeString() : "Now"}</td>
+                <td><strong>${l.adminEmail}</strong></td>
+                <td><span class="log-section-badge">${l.section || "General"}</span></td>
+                <td>${l.action || ""}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" style="text-align:center; color:var(--text-slate);">No logs yet.</td></tr>`;
+      });
+    }
+
+    document.getElementById("admin-inv-close-btn").onclick = () => {
+      document.getElementById("admin-invoice-modal").style.display = "none";
+    };
+  </script>
+</body>
+</html>
