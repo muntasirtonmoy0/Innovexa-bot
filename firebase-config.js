@@ -1,23 +1,34 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   signOut,
   onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-// Replace with your Firebase project keys from Firebase Console -> Project Settings
+// Innovbexa Studio Bot — Firebase Configuration
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyAG1CY7bKpuRpEetx21Hc9F8pXFhuN60TI",
+  authDomain: "innovexa-studio-bot.firebaseapp.com",
+  projectId: "innovexa-studio-bot",
+  storageBucket: "innovexa-studio-bot.firebasestorage.app",
+  messagingSenderId: "445560198322",
+  appId: "1:445560198322:web:1467d21df1abbd4774a5ab",
+  measurementId: "G-YK3XDDM50V"
 };
 
 export const app = initializeApp(firebaseConfig);
+
+// Safe Analytics init (prevents errors in browsers with ad-blockers or localhost)
+export let analytics = null;
+isAnalyticsSupported().then((supported) => {
+  if (supported) {
+    analytics = getAnalytics(app);
+  }
+});
+
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -26,7 +37,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 // ID RECOGNITION, RESTRICTIONS & RESOURCE ALLOCATIONS
 // =========================================================
 
-// Add recognized Firebase Auth UIDs or emails here
+// Add your real Firebase Auth UID or Google email here after signing in once
 export const OWNER_IDS = new Set([
   "REPLACE_WITH_OWNER_FIREBASE_UID"
 ]);
