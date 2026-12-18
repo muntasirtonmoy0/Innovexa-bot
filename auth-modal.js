@@ -1,254 +1,188 @@
 import {
-  loginWithGoogle,
-  logoutUser,
-  subscribeToAuthProfile
-} from "./firebase-config.js";
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const MODAL_ID = "ix-auth-modal";
-
-function ensureModalStyles() {
-  if (document.getElementById("ix-auth-styles")) return;
-  const style = document.createElement("style");
-  style.id = "ix-auth-styles";
-  style.textContent = `
-    #${MODAL_ID} {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(10, 11, 16, 0.78);
-      backdrop-filter: blur(14px);
-    }
-    #${MODAL_ID}.open {
-      display: flex;
-    }
-    .ix-auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(15, 17, 26, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 14px;
-      padding: 28px;
-      color: #ffffff;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-    .ix-auth-badge {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .ix-auth-badge.restricted {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-    .ix-auth-title {
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .ix-auth-desc {
-      font-size: 13.5px;
-      color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
-    .ix-auth-meta {
-      background: rgba(10, 11, 16, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .ix-auth-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .ix-auth-btn {
-      flex: 1;
-      min-width: 140px;
-      padding: 11px 16px;
-      border-radius: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .ix-auth-btn-google {
-      background: #38bdf8;
-      color: #0a0b10;
-    }
-    .ix-auth-btn-close {
-      background: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.12);
-    }
-    .ix-auth-error {
-      margin-top: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: #fca5a5;
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-function buildModalElement() {
-  if (document.getElementById(MODAL_ID)) return document.getElementById(MODAL_ID);
-  ensureModalStyles();
+export function mountAuthModal(auth, { onSuccess } = {}) {
+  const existing = document.getElementById("innovexa-auth-modal");
+  if (existing) existing.remove();
 
   const modal = document.createElement("div");
-  modal.id = MODAL_ID;
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
+  modal.id = "innovexa-auth-modal";
   modal.innerHTML = `
-    <div class="ix-auth-card">
-      <span id="ix-auth-badge" class="ix-auth-badge">Innovbexa Identity</span>
-      <h2 id="ix-auth-title" class="ix-auth-title">Sign in with Google</h2>
-      <p id="ix-auth-desc" class="ix-auth-desc">
-        Authenticate to recognize your operator ID, verify permissions, and load your server allocations.
-      </p>
-      <div id="ix-auth-meta" class="ix-auth-meta" style="display:none;"></div>
-      <div class="ix-auth-actions">
-        <button id="ix-google-signin-btn" type="button" class="ix-auth-btn ix-auth-btn-google">
-          Continue with Google
-        </button>
-        <button id="ix-auth-signout-btn" type="button" class="ix-auth-btn ix-auth-btn-close" style="display:none;">
-          Sign Out
-        </button>
-        <button id="ix-auth-close-btn" type="button" class="ix-auth-btn ix-auth-btn-close">
-          Close
-        </button>
+    <style>
+      #innovexa-auth-modal {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px);
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .ix-auth-card {
+        width: 100%; max-width: 420px; margin: 16px;
+        background: #0d1522; border: 1px solid rgba(148,163,184,0.22);
+        border-radius: 16px; padding: 24px; color: #f8fafc;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      }
+      .ix-badge {
+        display: inline-block; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+        background: rgba(56,189,248,0.14); color: #38bdf8;
+        border: 1px solid rgba(56,189,248,0.35); margin-bottom: 12px;
+      }
+      .ix-title { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+      .ix-sub { margin: 0 0 18px; font-size: 13px; color: #94a3b8; line-height: 1.45; }
+      .ix-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+        background: #070c14; padding: 4px; border-radius: 10px; margin-bottom: 16px;
+      }
+      .ix-tab {
+        border: 0; border-radius: 8px; padding: 8px; cursor: pointer;
+        font-weight: 600; font-size: 13px; background: transparent; color: #94a3b8;
+      }
+      .ix-tab.active { background: #162235; color: #f8fafc; }
+      .ix-btn {
+        width: 100%; border: 0; border-radius: 10px; padding: 11px 14px;
+        font-weight: 700; font-size: 13px; cursor: pointer; letter-spacing: 0.03em;
+      }
+      .ix-btn-google { background: #22d3ee; color: #041019; }
+      .ix-btn-primary { background: #0ea5e9; color: #fff; margin-top: 8px; }
+      .ix-btn-ghost {
+        background: transparent; color: #cbd5e1;
+        border: 1px solid rgba(148,163,184,0.28); margin-top: 10px;
+      }
+      .ix-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+      .ix-field label { font-size: 12px; color: #cbd5e1; }
+      .ix-field input {
+        background: #070c14; border: 1px solid rgba(148,163,184,0.25);
+        border-radius: 10px; padding: 10px 12px; color: #f8fafc; font-size: 14px;
+      }
+      .ix-row-actions {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 12px; margin-top: 6px; color: #94a3b8;
+      }
+      .ix-link {
+        background: none; border: 0; color: #38bdf8; cursor: pointer; padding: 0; font-size: 12px;
+      }
+      .ix-error {
+        margin-top: 12px; font-size: 12.5px; color: #f87171; min-height: 18px;
+      }
+    </style>
+    <div class="ix-auth-card" role="dialog" aria-modal="true">
+      <div class="ix-badge">INNOVEXA IDENTITY</div>
+      <h2 class="ix-title">Sign in to Control Panel</h2>
+      <p class="ix-sub">Choose Google or Email to recognize your account and sync your workspace.</p>
+
+      <div class="ix-tabs">
+        <button type="button" class="ix-tab active" data-tab="google">Google</button>
+        <button type="button" class="ix-tab" data-tab="email">Email & Password</button>
       </div>
-      <div id="ix-auth-error" class="ix-auth-error"></div>
+
+      <div id="ix-pane-google">
+        <button type="button" id="ix-google-btn" class="ix-btn ix-btn-google">CONTINUE WITH GOOGLE</button>
+      </div>
+
+      <form id="ix-pane-email" style="display:none;">
+        <div class="ix-field">
+          <label for="ix-email">Email</label>
+          <input id="ix-email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+        <div class="ix-field">
+          <label for="ix-password">Password</label>
+          <input id="ix-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="ix-email-submit" class="ix-btn ix-btn-primary">SIGN IN WITH EMAIL</button>
+        <div class="ix-row-actions">
+          <button type="button" id="ix-toggle-signup" class="ix-link">Create an account</button>
+          <button type="button" id="ix-reset-pw" class="ix-link">Forgot password?</button>
+        </div>
+      </form>
+
+      <button type="button" id="ix-close-btn" class="ix-btn ix-btn-ghost">CLOSE</button>
+      <div id="ix-error" class="ix-error"></div>
     </div>
   `;
 
   document.body.appendChild(modal);
 
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeAuthModal();
-  });
-  document.getElementById("ix-auth-close-btn").addEventListener("click", closeAuthModal);
+  const errEl = modal.querySelector("#ix-error");
+  const googlePane = modal.querySelector("#ix-pane-google");
+  const emailPane = modal.querySelector("#ix-pane-email");
+  const emailSubmit = modal.querySelector("#ix-email-submit");
+  const toggleSignup = modal.querySelector("#ix-toggle-signup");
+  const emailInput = modal.querySelector("#ix-email");
+  const pwInput = modal.querySelector("#ix-password");
+  let isSignup = false;
 
-  document.getElementById("ix-google-signin-btn").addEventListener("click", async () => {
-    const errEl = document.getElementById("ix-auth-error");
-    errEl.textContent = "";
+  const setError = (msg) => { errEl.textContent = msg || ""; };
+
+  modal.querySelectorAll(".ix-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modal.querySelectorAll(".ix-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      googlePane.style.display = tab === "google" ? "block" : "none";
+      emailPane.style.display = tab === "email" ? "block" : "none";
+      setError("");
+    });
+  });
+
+  modal.querySelector("#ix-close-btn").addEventListener("click", () => modal.remove());
+
+  modal.querySelector("#ix-google-btn").addEventListener("click", async () => {
+    setError("");
+    const provider = new GoogleAuthProvider();
     try {
-      await loginWithGoogle();
-      closeAuthModal();
+      const cred = await signInWithPopup(auth, provider);
+      modal.remove();
+      onSuccess?.(cred.user);
     } catch (err) {
-      errEl.textContent = err?.message || "Google sign-in failed.";
+      if (err?.code === "auth/popup-closed-by-user") {
+        setError("Sign-in popup was closed before completing.");
+      } else if (err?.code === "auth/popup-blocked") {
+        await signInWithRedirect(auth, provider);
+      } else {
+        setError(err?.message || "Google sign-in failed.");
+      }
     }
   });
 
-  document.getElementById("ix-auth-signout-btn").addEventListener("click", async () => {
-    await logoutUser();
-    closeAuthModal();
+  toggleSignup.addEventListener("click", () => {
+    isSignup = !isSignup;
+    emailSubmit.textContent = isSignup ? "CREATE ACCOUNT WITH EMAIL" : "SIGN IN WITH EMAIL";
+    toggleSignup.textContent = isSignup ? "Already have an account? Sign in" : "Create an account";
+    pwInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    setError("");
   });
 
-  return modal;
-}
-
-export function openAuthModal(profile = null, customMessage = null) {
-  const modal = buildModalElement();
-  const badge = document.getElementById("ix-auth-badge");
-  const title = document.getElementById("ix-auth-title");
-  const desc = document.getElementById("ix-auth-desc");
-  const meta = document.getElementById("ix-auth-meta");
-  const signOutBtn = document.getElementById("ix-auth-signout-btn");
-
-  badge.classList.toggle("restricted", Boolean(profile?.restricted));
-  badge.textContent = profile?.restricted
-    ? "ID Restricted"
-    : profile?.authenticated
-      ? profile.allocation.label
-      : "Innovbexa Identity";
-
-  title.textContent = profile?.restricted
-    ? "Access Restricted"
-    : profile?.authenticated
-      ? "Recognized Session"
-      : "Sign in with Google";
-
-  desc.textContent =
-    customMessage ||
-    (profile?.restricted
-      ? profile.restrictionReason
-      : "Authenticate with Google to recognize your user ID and apply your workspace allocations.");
-
-  if (profile?.authenticated) {
-    meta.style.display = "flex";
-    meta.innerHTML = `
-      <div>UID: <strong>${profile.uid}</strong></div>
-      <div>ROLE: <strong>${profile.allocation.role.toUpperCase()}</strong> (${profile.recognized ? "Recognized ID" : "Standard ID"})</div>
-      <div>ALLOCATION: <strong>${profile.allocation.maxGuilds} Guilds · ${profile.allocation.maxWebhooks} Webhooks · ${profile.allocation.rateLimitPerMin} req/m</strong></div>
-    `;
-    signOutBtn.style.display = "inline-block";
-  } else {
-    meta.style.display = "none";
-    signOutBtn.style.display = "none";
-  }
-
-  modal.classList.add("open");
-}
-
-export function closeAuthModal() {
-  const modal = document.getElementById(MODAL_ID);
-  if (modal) modal.classList.remove("open");
-}
-
-/**
- * Initializes auth state UI and optionally guards pages requiring auth or owner access.
- * @param {{ requireAuth?: boolean, requireOwner?: boolean, onProfile?: (p: any) => void }} options
- */
-export function initAuthGuard(options = {}) {
-  const { requireAuth = false, requireOwner = false, onProfile } = options;
-  buildModalElement();
-
-  return subscribeToAuthProfile((profile) => {
-    if (typeof onProfile === "function") {
-      onProfile(profile);
+  emailPane.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setError("");
+    const email = emailInput.value.trim();
+    const password = pwInput.value;
+    try {
+      const cred = isSignup
+        ? await createUserWithEmailAndPassword(auth, email, password)
+        : await signInWithEmailAndPassword(auth, email, password);
+      modal.remove();
+      onSuccess?.(cred.user);
+    } catch (err) {
+      setError(err?.message || "Email authentication failed.");
     }
+  });
 
-    if (profile.restricted && (requireAuth || requireOwner)) {
-      openAuthModal(profile, profile.restrictionReason);
-      return;
-    }
-
-    if (requireAuth && !profile.authenticated) {
-      openAuthModal(profile, "Please sign in with Google to access the Bot Control Panel.");
-      return;
-    }
-
-    if (requireOwner && !profile.allocation.canAccessOwnerConsole) {
-      openAuthModal(
-        profile,
-        "Your recognized ID does not have Owner Console privileges."
-      );
+  modal.querySelector("#ix-reset-pw").addEventListener("click", async () => {
+    setError("");
+    const email = emailInput.value.trim();
+    if (!email) return setError("Enter your email above first, then click Forgot password.");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setError("Password reset email sent. Check your inbox.");
+    } catch (err) {
+      setError(err?.message || "Could not send reset email.");
     }
   });
 }
