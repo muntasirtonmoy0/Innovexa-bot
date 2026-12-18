@@ -12,14 +12,10 @@ import {
   addDoc,
   deleteDoc,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 export const db = getFirestore(app);
 
-/**
- * Ensures a signed-in user has a Firestore profile document with default
- * allocations, while respecting any restricted/owner overrides set in Firestore.
- */
 export async function syncUserRecord(profile) {
   if (!profile?.authenticated || !profile.uid) return null;
   const userRef = doc(db, "users", profile.uid);
@@ -46,10 +42,15 @@ export async function syncUserRecord(profile) {
   return snap.data();
 }
 
-/**
- * Subscribes to all guild documents in Firestore so the guild selector
- * reflects real servers where the bot is present.
- */
+export function subscribeToBotCommands(callback) {
+  const q = query(collection(db, "bot_commands"), orderBy("name", "asc"));
+  return onSnapshot(q, (snapshot) => {
+    const cmds = [];
+    snapshot.forEach((d) => cmds.push({ id: d.id, ...d.data() }));
+    callback(cmds);
+  });
+}
+
 export function subscribeToGuilds(callback) {
   return onSnapshot(collection(db, "guilds"), (snapshot) => {
     const guilds = [];
@@ -58,9 +59,6 @@ export function subscribeToGuilds(callback) {
   });
 }
 
-/**
- * Subscribes to a single guild's live telemetry and configuration.
- */
 export function subscribeToGuildConfig(guildId, callback) {
   if (!guildId) return () => {};
   return onSnapshot(doc(db, "guilds", guildId), (snap) => {
@@ -68,9 +66,6 @@ export function subscribeToGuildConfig(guildId, callback) {
   });
 }
 
-/**
- * Saves panel settings to Firestore; the bot watches this document and applies them.
- */
 export async function saveGuildConfig(guildId, configPayload) {
   if (!guildId) throw new Error("No guild selected.");
   await setDoc(
@@ -83,9 +78,6 @@ export async function saveGuildConfig(guildId, configPayload) {
   );
 }
 
-/**
- * Owner console: global telemetry, controls, and blacklist management.
- */
 export function subscribeToGlobalTelemetry(callback) {
   return onSnapshot(doc(db, "bot_global", "telemetry"), (snap) => {
     callback(snap.exists() ? snap.data() : null);
@@ -123,9 +115,6 @@ export async function removeBlacklistEntry(docId) {
   await deleteDoc(doc(db, "blacklist", docId));
 }
 
-/**
- * Community reviews stored in Firestore instead of resetting on reload.
- */
 export function subscribeToReviews(callback) {
   const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(50));
   return onSnapshot(q, (snapshot) => {
