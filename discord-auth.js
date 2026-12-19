@@ -5,7 +5,7 @@ const STORAGE_KEY = "ix_discord_session_v1";
 // Set your Discord OAuth2 Client ID & callback URL (backend/serverless exchanges code -> token)
 export const DISCORD_OAUTH_CONFIG = {
   clientId: "1504477666240106659",
-  redirectUri: `${window.location.origin}/api/auth/discord/callback`,
+  redirectUri: `https://innovexa-studio.xyz/api/auth/discord/callback`,
   scopes: ["identify", "guilds"]
 };
 
