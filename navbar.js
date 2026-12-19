@@ -1,4 +1,3 @@
-import { subscribeUnifiedAuth } from "./discord-auth.js";
 import { openAuthModal } from "./auth-modal.js";
 
 const NAV_ITEMS = [
@@ -6,7 +5,6 @@ const NAV_ITEMS = [
   { label: "Setup Guide", href: "/guide" },
   { label: "Reviews", href: "/review" },
   { label: "Control Panel", href: "/panel" },
-  { label: "Owner Panel", href: "/owner_panel" },
   { label: "Master Admin", href: "/admin-owner_panel", requiresStaff: true }
 ];
 
@@ -54,7 +52,7 @@ export function renderNavbar(mountSelector = "#navbar-mount", options = {}) {
       .map((item) => `<a href="${item.href}" class="${activePath === item.href ? "active" : ""}">${item.label}</a>`)
       .join("");
 
-    const authLabel = state?.authenticated ? state.displayName.split(" ")[0] : "Sign In";
+    const authLabel = state?.authenticated ? (state.displayName || "Account").split(" ")[0] : "Sign In";
     const avatarHtml = state?.avatarUrl
       ? `<img src="${state.avatarUrl}" alt="${state.displayName}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(56,189,248,0.55);" />`
       : `<span style="width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(56,189,248,0.16);color:#38bdf8;font-family:var(--font-mono);font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,0.35);">IX</span>`;
@@ -80,5 +78,8 @@ export function renderNavbar(mountSelector = "#navbar-mount", options = {}) {
   };
 
   paint(null);
-  return subscribeUnifiedAuth(paint);
+
+  import("./discord-auth.js")
+    .then(({ subscribeUnifiedAuth }) => subscribeUnifiedAuth(paint))
+    .catch((err) => console.warn("Navbar auth fallback active:", err));
 }
