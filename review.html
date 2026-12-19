@@ -8,89 +8,44 @@
 </head>
 <body>
   <canvas id="tubes-canvas"></canvas>
-
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="/" class="brand-logo">
-        <div class="brand-emblem">IX</div>
-        <div class="brand-text">
-          <span class="brand-title">Innovbexa</span>
-          <span class="brand-sub">Studio</span>
-        </div>
-      </a>
-
-      <nav class="nav-links">
-        <a href="/">Overview</a>
-        <a href="/guide">Setup Guide</a>
-        <a href="/review" class="active">Reviews</a>
-        <a href="/panel">Control Panel</a>
-        <a href="/owner_panel">Owner Console</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="open-login-btn" type="button" class="btn btn-ghost">Sign In</button>
-        <a href="/account" class="btn btn-ghost">Account</a>
-        <a href="/panel" class="btn btn-primary">Launch Panel</a>
-      </div>
-    </div>
-  </header>
+  <div id="navbar-mount"></div>
 
   <div class="page-wrapper">
     <main class="workspace-main">
       <div class="container">
-        <div class="band-eyebrow-row">
-          <span class="mono-eyebrow">Verified Server Owners</span>
-          <div class="hairline"></div>
-        </div>
-
+        <div class="band-eyebrow-row"><span class="mono-eyebrow">Verified Server Owners</span><div class="hairline"></div></div>
         <div class="band-header-grid">
           <h1 class="band-title">Trusted by active Discord communities.</h1>
-          <p class="band-lede">
-            Read feedback from server administrators running Innovbexa Studio in production, or submit your own review below.
-          </p>
+          <p class="band-lede">Only accounts signed in with Google or Discord can publish reviews.</p>
         </div>
 
         <div class="bento-grid" style="margin-bottom: 40px;">
-          <!-- Submit Review Form (Span 5) -->
           <div class="glass-card col-span-5" style="padding: 24px;">
             <span class="mono-eyebrow">Leave Feedback</span>
             <h2 style="font-family: var(--font-display); font-size: 20px; margin: 6px 0 16px;">Rate Your Experience</h2>
 
+            <div id="review-auth-gate" style="padding:14px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);margin-bottom:14px;">
+              <p style="font-size:13px;color:var(--text-slate);margin-bottom:10px;">Sign in with Google or Discord to submit a review.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="rev-google-btn" type="button" class="btn btn-primary" style="padding:8px 14px;">Google Sign In</button>
+                <button id="rev-discord-btn" type="button" class="btn btn-indigo" style="padding:8px 14px;">Discord Sign In</button>
+              </div>
+            </div>
+
             <form id="review-form" style="display: flex; flex-direction: column; gap: 12px;">
-              <input id="rev-name" type="text" class="control-input" placeholder="Your Name or Discord Handle" required />
-              <input id="rev-server" type="text" class="control-input" placeholder="Server Name (e.g. Eternal SMP)" required />
-              <select id="rev-stars" class="control-select">
+              <input id="rev-name" type="text" class="control-input" placeholder="Your Name or Discord Handle" required disabled />
+              <input id="rev-server" type="text" class="control-input" placeholder="Server Name (e.g. Eternal SMP)" required disabled />
+              <select id="rev-stars" class="control-select" disabled>
                 <option value="★★★★★">★★★★★ (5/5 — Exceptional)</option>
                 <option value="★★★★☆">★★★★☆ (4/5 — Great)</option>
                 <option value="★★★☆☆">★★★☆☆ (3/5 — Good)</option>
               </select>
-              <textarea id="rev-text" class="control-input" rows="3" placeholder="How has Innovbexa Studio improved your server?" required></textarea>
-              <button type="submit" class="btn btn-primary">Publish Review</button>
+              <textarea id="rev-text" class="control-input" rows="3" placeholder="How has Innovbexa Studio improved your server?" required disabled></textarea>
+              <button id="rev-submit-btn" type="submit" class="btn btn-primary" disabled>Publish Review</button>
             </form>
           </div>
 
-          <!-- Reviews List (Span 7) -->
-          <div id="reviews-container" class="col-span-7" style="display: flex; flex-direction: column; gap: 16px;">
-            <article class="glass-card" style="padding: 22px;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                <strong style="font-family: var(--font-display); font-size: 16px;">Ayman_0XD · Eternal SMP</strong>
-                <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">★★★★★</span>
-              </div>
-              <p style="color: var(--text-slate); font-size: 14px;">
-                "The anti-raid gate stopped a 200-bot wave before a single spam ping hit general chat. Having a calm, dark control panel makes staff work effortless."
-              </p>
-            </article>
-
-            <article class="glass-card" style="padding: 22px;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                <strong style="font-family: var(--font-display); font-size: 16px;">KairoDev · Horizon Network</strong>
-                <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">★★★★★</span>
-              </div>
-              <p style="color: var(--text-slate); font-size: 14px;">
-                "Slash command response time stays around 15ms even during peak weekend events. Best obsidian UI we have used for bot management."
-              </p>
-            </article>
-          </div>
+          <div id="reviews-container" class="col-span-7" style="display: flex; flex-direction: column; gap: 16px;"></div>
         </div>
       </div>
     </main>
@@ -98,33 +53,56 @@
 
   <script src="app.js"></script>
   <script type="module">
-    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
-    let currentProfile = null;
-    initAuthGuard({ onProfile: (p) => { currentProfile = p; } });
-    document.getElementById("open-login-btn")?.addEventListener("click", () => {
-      openAuthModal(currentProfile);
-    });
-  </script>
-  <script>
-    document.getElementById('review-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('rev-name').value.trim();
-      const server = document.getElementById('rev-server').value.trim();
-      const stars = document.getElementById('rev-stars').value;
-      const text = document.getElementById('rev-text').value.trim();
+    import { renderNavbar } from "./navbar.js";
+    import { subscribeUnifiedAuth, startDiscordOAuth, loginWithGoogle } from "./discord-auth.js";
+    import { subscribeToReviews, submitReview } from "./db-sync.js";
 
-      const card = document.createElement('article');
-      card.className = 'glass-card';
-      card.style.padding = '22px';
-      card.innerHTML = `
-        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-          <strong style="font-family: var(--font-display); font-size: 16px;">${name} · ${server}</strong>
-          <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 13px;">${stars}</span>
-        </div>
-        <p style="color: var(--text-slate); font-size: 14px;">"${text}"</p>
-      `;
-      document.getElementById('reviews-container')?.prepend(card);
-      e.target.reset();
+    renderNavbar("#navbar-mount");
+
+    let currentState = null;
+    const gate = document.getElementById("review-auth-gate");
+    const form = document.getElementById("review-form");
+    const inputs = ["rev-name", "rev-server", "rev-stars", "rev-text", "rev-submit-btn"].map((id) => document.getElementById(id));
+
+    document.getElementById("rev-google-btn").onclick = () => loginWithGoogle().catch(() => {});
+    document.getElementById("rev-discord-btn").onclick = () => startDiscordOAuth("/review");
+
+    subscribeUnifiedAuth((state) => {
+      currentState = state;
+      const canReview = Boolean(state?.authenticated && (state.provider === "discord" || state.provider === "google"));
+      gate.style.display = canReview ? "none" : "block";
+      inputs.forEach((el) => (el.disabled = !canReview));
+      if (canReview && !document.getElementById("rev-name").value) {
+        document.getElementById("rev-name").value = state.displayName;
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentState?.authenticated) return;
+      await submitReview({
+        name: document.getElementById("rev-name").value.trim(),
+        server: document.getElementById("rev-server").value.trim(),
+        stars: document.getElementById("rev-stars").value,
+        text: document.getElementById("rev-text").value.trim(),
+        uid: currentState.uid || currentState.discordUser?.id || null
+      });
+      form.reset();
+    });
+
+    const listEl = document.getElementById("reviews-container");
+    subscribeToReviews((reviews) => {
+      listEl.innerHTML = reviews.length
+        ? reviews.map((r) => `
+            <article class="glass-card" style="padding: 22px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <strong style="font-family:var(--font-display);font-size:16px;">${r.name} · ${r.server}</strong>
+                <span style="color:var(--accent-cyan);font-family:var(--font-mono);font-size:13px;">${r.stars}</span>
+              </div>
+              <p style="color:var(--text-slate);font-size:14px;">"${r.text}"</p>
+            </article>
+          `).join("")
+        : `<article class="glass-card" style="padding:22px;"><p style="color:var(--text-slate);">No reviews yet.</p></article>`;
     });
   </script>
 </body>
