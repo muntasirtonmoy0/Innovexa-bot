@@ -8,32 +8,7 @@
 </head>
 <body>
   <canvas id="tubes-canvas"></canvas>
-
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="/" class="brand-logo">
-        <div class="brand-emblem">IX</div>
-        <div class="brand-text">
-          <span class="brand-title">Innovbexa</span>
-          <span class="brand-sub">Studio</span>
-        </div>
-      </a>
-
-      <nav class="nav-links">
-        <a href="/">Overview</a>
-        <a href="/guide" class="active">Setup Guide</a>
-        <a href="/review">Reviews</a>
-        <a href="/panel">Control Panel</a>
-        <a href="/owner_panel">Owner Console</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="open-login-btn" type="button" class="btn btn-ghost">Sign In</button>
-        <a href="/account" class="btn btn-ghost">Account</a>
-        <a href="/panel" class="btn btn-primary">Launch Panel</a>
-      </div>
-    </div>
-  </header>
+  <div id="navbar-mount"></div>
 
   <div class="page-wrapper">
     <main class="workspace-main">
@@ -50,22 +25,10 @@
           </p>
         </div>
 
-        <!-- Scroll-Drawn SVG Journey Timeline -->
         <div id="guide-timeline" class="guide-timeline-wrap">
           <svg class="guide-svg-spine" viewBox="0 0 4 1000" preserveAspectRatio="none">
-            <!-- Base track -->
             <line x1="2" y1="0" x2="2" y2="1000" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
-            <!-- Scroll-animated progress stroke -->
-            <line
-              id="journey-line"
-              x1="2"
-              y1="0"
-              x2="2"
-              y2="1000"
-              stroke="url(#journeyGrad)"
-              stroke-width="4"
-              stroke-linecap="round"
-            />
+            <line id="journey-line" x1="2" y1="0" x2="2" y2="1000" stroke="url(#journeyGrad)" stroke-width="4" stroke-linecap="round" />
             <defs>
               <linearGradient id="journeyGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#38bdf8" />
@@ -75,16 +38,13 @@
             </defs>
           </svg>
 
-          <!-- Step 1 -->
           <div class="guide-step active" data-step="0">
             <div class="guide-node">01</div>
             <div class="glass-card" style="padding: 26px;">
               <span class="mono-eyebrow">Step 01 · Authorization</span>
-              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">
-                Invite the Bot & Grant Administrator Scope
-              </h2>
+              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">Invite the Bot & Grant Administrator Scope</h2>
               <p style="color: var(--text-slate); font-size: 14.5px;">
-                Authorize Innovbexa Bot with <code style="color: var(--accent-cyan);">bot</code> and <code style="color: var(--accent-cyan);">applications.commands</code> scopes. Drag the bot's role above any roles you want it to manage or moderate.
+                Authorize Innovbexa Bot with <code style="color: var(--accent-cyan);">bot</code> and <code style="color: var(--accent-cyan);">applications.commands</code> scopes.
               </p>
               <div class="code-block">
                 <span class="comment"># Required OAuth2 Permissions Integer</span><br />
@@ -93,56 +53,39 @@
             </div>
           </div>
 
-          <!-- Step 2 -->
           <div class="guide-step" data-step="1">
             <div class="guide-node">02</div>
             <div class="glass-card" style="padding: 26px;">
               <span class="mono-eyebrow">Step 02 · Initial Binding</span>
-              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">
-                Bind Your Guild to the Control Panel
-              </h2>
+              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">Bind Your Guild to the Control Panel</h2>
               <p style="color: var(--text-slate); font-size: 14.5px;">
-                Run the setup command inside your server's staff channel to generate a live telemetry link and verify your owner credentials.
+                Connect Discord in Account to automatically detect servers where you are Owner or Admin.
               </p>
               <div class="code-block">
-                <span class="cmd">/setup</span> channel:#mod-logs prefix:! dashboard:enabled<br />
-                <span class="comment">// Returns: Guild ID linked to Innovbexa Studio Control Plane</span>
+                <span class="cmd">/setup</span> channel:#mod-logs prefix:! dashboard:enabled
               </div>
             </div>
           </div>
 
-          <!-- Step 3 -->
           <div class="guide-step" data-step="2">
             <div class="guide-node">03</div>
             <div class="glass-card" style="padding: 26px;">
-              <span class="mono-eyebrow">Step 03 · Core Command Reference</span>
-              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">
-                Essential Moderation & Utility Commands
-              </h2>
+              <span class="mono-eyebrow">Step 03 · Synced Command Reference</span>
+              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">Live Bot Commands</h2>
               <p style="color: var(--text-slate); font-size: 14.5px;">
-                Your bot supports both slash commands and custom prefixes. Paste your custom bot code anytime and we can expand this table with every handler.
+                Synced automatically from Firestore <code style="color:var(--accent-cyan);">bot_commands</code> when your bot boots.
               </p>
-              <div class="code-block">
-                <span class="cmd">/ban</span> @user [reason] [delete_days] <span class="comment">— Permanent ban + audit log</span><br />
-                <span class="cmd">/timeout</span> @user [duration] [reason] <span class="comment">— Native Discord timeout</span><br />
-                <span class="cmd">/purge</span> [amount: 1-100] [filter] <span class="comment">— Bulk message cleanup</span><br />
-                <span class="cmd">/automod</span> [rule: anti-link|anti-spam] [action] <span class="comment">— Toggle live filters</span><br />
-                <span class="cmd">/lockdown</span> [channel] <span class="comment">— Freeze @everyone send permissions</span>
+              <div id="synced-commands-list" class="code-block">
+                <span class="comment">// Syncing commands from your bot...</span>
               </div>
             </div>
           </div>
 
-          <!-- Step 4 -->
           <div class="guide-step" data-step="3">
             <div class="guide-node">04</div>
             <div class="glass-card" style="padding: 26px;">
               <span class="mono-eyebrow">Step 04 · Live Control</span>
-              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">
-                Manage Everything in Real Time
-              </h2>
-              <p style="color: var(--text-slate); font-size: 14.5px; margin-bottom: 16px;">
-                Open the Control Panel to toggle modules visually, inspect shard health, or access the Owner Console for global overrides.
-              </p>
+              <h2 style="font-family: var(--font-display); font-size: 22px; margin: 8px 0 10px;">Manage Everything in Real Time</h2>
               <a href="/panel" class="btn btn-primary">Open Control Panel</a>
             </div>
           </div>
@@ -162,40 +105,32 @@
 
   <script src="app.js"></script>
   <script type="module">
-    import { initAuthGuard, openAuthModal } from "./auth-modal.js";
-    let currentProfile = null;
-    initAuthGuard({ onProfile: (p) => { currentProfile = p; } });
-    document.getElementById("open-login-btn")?.addEventListener("click", () => {
-      openAuthModal(currentProfile);
+    import { renderNavbar } from "./navbar.js";
+    import { subscribeToBotCommands } from "./db-sync.js";
+    renderNavbar("#navbar-mount");
+
+    const cmdBox = document.getElementById("synced-commands-list");
+    subscribeToBotCommands((cmds) => {
+      cmdBox.innerHTML = cmds.length
+        ? cmds.map((c) => `<div><span class="cmd">${c.usage || "/" + c.name}</span> <span class="comment">— ${c.description || ""}</span></div>`).join("")
+        : `<span class="comment">// No commands synced yet. Run syncBotCommands() on bot startup.</span>`;
     });
   </script>
   <script>
-    // Scroll-percentage SVG journey line drawer
     document.addEventListener('DOMContentLoaded', () => {
       const timeline = document.getElementById('guide-timeline');
       const line = document.getElementById('journey-line');
       const steps = document.querySelectorAll('.guide-step');
       if (!timeline || !line) return;
-
       const totalLength = 1000;
       line.style.strokeDasharray = totalLength;
       line.style.strokeDashoffset = totalLength;
-
       const updateJourney = () => {
         const rect = timeline.getBoundingClientRect();
-        const viewH = window.innerHeight;
-        const start = viewH * 0.65;
-        const scrolled = start - rect.top;
-        const progress = Math.min(1, Math.max(0, scrolled / rect.height));
-
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.65 - rect.top) / rect.height));
         line.style.strokeDashoffset = totalLength * (1 - progress);
-
-        steps.forEach((step, idx) => {
-          const threshold = idx / steps.length;
-          step.classList.toggle('active', progress >= threshold);
-        });
+        steps.forEach((step, idx) => step.classList.toggle('active', progress >= idx / steps.length));
       };
-
       window.addEventListener('scroll', updateJourney, { passive: true });
       updateJourney();
     });
