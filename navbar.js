@@ -1,4 +1,4 @@
-import { subscribeToAuthProfile } from "./firebase-config.js";
+import { subscribeUnifiedAuth } from "./discord-auth.js";
 import { openAuthModal } from "./auth-modal.js";
 
 const NAV_ITEMS = [
@@ -43,35 +43,42 @@ export function renderNavbar(mountSelector = "#navbar-mount", options = {}) {
 
   const linksEl = mount.querySelector("#ix-nav-links");
   const actionsEl = mount.querySelector("#ix-nav-actions");
-  let latestProfile = null;
+  let latestState = null;
 
-  const paint = (profile) => {
-    latestProfile = profile;
-    const canSeeMasterAdmin = Boolean(profile?.isOwner || profile?.isStaff);
+  const paint = (state) => {
+    latestState = state;
+    const canSeeMasterAdmin = Boolean(state?.isOwner || state?.isStaff);
 
     linksEl.innerHTML = NAV_ITEMS
       .filter((item) => !item.requiresStaff || canSeeMasterAdmin)
       .map((item) => `<a href="${item.href}" class="${activePath === item.href ? "active" : ""}">${item.label}</a>`)
       .join("");
 
-    const authLabel = profile?.authenticated ? (profile.displayName || profile.email).split(" ")[0] : "Sign In";
+    const authLabel = state?.authenticated ? state.displayName.split(" ")[0] : "Sign In";
+    const avatarHtml = state?.avatarUrl
+      ? `<img src="${state.avatarUrl}" alt="${state.displayName}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(56,189,248,0.55);" />`
+      : `<span style="width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(56,189,248,0.16);color:#38bdf8;font-family:var(--font-mono);font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,0.35);">IX</span>`;
+
     const primaryHtml = options.onPrimaryClick
       ? `<button id="ix-nav-primary-btn" type="button" class="btn btn-primary">${primaryCta.label}</button>`
       : `<a href="${primaryCta.href}" class="btn btn-primary">${primaryCta.label}</a>`;
 
     actionsEl.innerHTML = `
-      ${profile?.isOwner ? `<span class="badge badge-indigo">OWNER</span>` : ""}
+      ${state?.isOwner ? `<span class="badge badge-indigo">OWNER</span>` : ""}
       <button id="ix-nav-auth-btn" type="button" class="btn btn-ghost">${authLabel}</button>
-      <a href="/account" class="btn btn-ghost">Account</a>
+      <a href="/account" class="btn btn-ghost" style="padding:6px 12px 6px 6px;display:inline-flex;align-items:center;gap:8px;">
+        ${avatarHtml}
+        <span>Account</span>
+      </a>
       ${primaryHtml}
     `;
 
-    mount.querySelector("#ix-nav-auth-btn")?.addEventListener("click", () => openAuthModal(latestProfile));
+    mount.querySelector("#ix-nav-auth-btn")?.addEventListener("click", () => openAuthModal(latestState?.rawFirebase || null));
     if (options.onPrimaryClick) {
       mount.querySelector("#ix-nav-primary-btn")?.addEventListener("click", options.onPrimaryClick);
     }
   };
 
   paint(null);
-  return subscribeToAuthProfile(paint);
+  return subscribeUnifiedAuth(paint);
 }
