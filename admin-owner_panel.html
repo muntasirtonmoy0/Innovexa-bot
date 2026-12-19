@@ -353,6 +353,7 @@
   </style>
 </head>
 <body class="functional-mode">
+  <!-- Single shared navbar mount (rendered by navbar.js) -->
   <div id="navbar-mount"></div>
 
   <div class="page-wrapper">
@@ -669,7 +670,7 @@
   <script type="module">
     import { renderNavbar } from "./navbar.js";
     import { auth, db, ROOT_OWNER_EMAIL } from "./firebase-config.js";
-    import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { collection, onSnapshot, doc, setDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { openAuthModal } from "./auth-modal.js";
 
