@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { auth as defaultAuth } from "./firebase-config.js";
 
 export function mountAuthModal(auth, { onSuccess } = {}) {
   const existing = document.getElementById("innovexa-auth-modal");
@@ -185,4 +186,8 @@ export function mountAuthModal(auth, { onSuccess } = {}) {
       setError(err?.message || "Could not send reset email.");
     }
   });
+}
+
+export function openAuthModal() {
+  mountAuthModal(defaultAuth);
 }
