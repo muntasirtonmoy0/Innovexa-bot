@@ -9,6 +9,21 @@ export const DISCORD_OAUTH_CONFIG = {
   scopes: ["identify", "guilds"]
 };
 
+const DISCORD_FLAGS = [
+  { bit: 1 << 0, label: "Discord Staff" },
+  { bit: 1 << 1, label: "Partnered Server Owner" },
+  { bit: 1 << 2, label: "HypeSquad Events" },
+  { bit: 1 << 3, label: "Bug Hunter Lv.1" },
+  { bit: 1 << 6, label: "HypeSquad Bravery" },
+  { bit: 1 << 7, label: "HypeSquad Brilliance" },
+  { bit: 1 << 8, label: "HypeSquad Balance" },
+  { bit: 1 << 9, label: "Early Supporter" },
+  { bit: 1 << 14, label: "Bug Hunter Lv.2" },
+  { bit: 1 << 17, label: "Early Verified Bot Dev" },
+  { bit: 1 << 18, label: "Moderator Alumni" },
+  { bit: 1 << 22, label: "Active Developer" }
+];
+
 export function getDiscordSession() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -46,6 +61,50 @@ export function buildDiscordAvatarUrl(user) {
   return `https://cdn.discordapp.com/embed/avatars/${Number(idx)}.png`;
 }
 
+export function extractDiscordCosmetics(user) {
+  if (!user?.id) {
+    return {
+      avatarUrl: null,
+      avatarAnimated: false,
+      bannerUrl: null,
+      bannerAnimated: false,
+      bannerNotice: "Banner not available (not signed in with Discord)",
+      decorationUrl: null,
+      decorationSku: null,
+      badges: []
+    };
+  }
+
+  const avatarAnimated = Boolean(user.avatar && String(user.avatar).startsWith("a_"));
+  const avatarUrl = buildDiscordAvatarUrl(user);
+
+  const bannerAnimated = Boolean(user.banner && String(user.banner).startsWith("a_"));
+  const bannerUrl = user.banner
+    ? `https://cdn.discordapp.com/banners/${user.id}/${user.banner}.${bannerAnimated ? "gif" : "png"}?size=600`
+    : null;
+
+  const deco = user.avatar_decoration_data || null;
+  const decorationUrl = deco?.asset
+    ? `https://cdn.discordapp.com/avatar-decoration-presets/${deco.asset}.png?size=160`
+    : null;
+
+  const flags = Number(user.public_flags || 0);
+  const badges = DISCORD_FLAGS.filter((f) => (flags & f.bit) === f.bit).map((f) => f.label);
+
+  return {
+    avatarUrl,
+    avatarAnimated,
+    bannerUrl,
+    bannerAnimated,
+    bannerNotice: bannerUrl
+      ? (bannerAnimated ? "Animated Banner" : "Static Banner")
+      : "Banner not available (no Nitro or unset)",
+    decorationUrl,
+    decorationSku: deco?.sku_id || null,
+    badges
+  };
+}
+
 export function startDiscordOAuth(returnTo = window.location.pathname) {
   if (!DISCORD_OAUTH_CONFIG.clientId || DISCORD_OAUTH_CONFIG.clientId.startsWith("YOUR_")) {
     console.warn("Set DISCORD_OAUTH_CONFIG.clientId in discord-auth.js");
@@ -63,13 +122,15 @@ export function startDiscordOAuth(returnTo = window.location.pathname) {
   window.location.href = `https://discord.com/oauth2/authorize?${params.toString()}`;
 }
 
-// Reads ?session=... base64 payload if your OAuth callback redirects back to the SPA/page
+// Reads ?discord_session=... base64/base64url payload from the OAuth callback redirect
 export function consumeCallbackSessionFromUrl() {
   const url = new URL(window.location.href);
   const encoded = url.searchParams.get("discord_session");
   if (!encoded) return null;
   try {
-    const json = atob(decodeURIComponent(encoded));
+    const normalized = decodeURIComponent(encoded).replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), "=");
+    const json = atob(padded);
     const session = JSON.parse(json);
     setDiscordSession(session);
     url.searchParams.delete("discord_session");
@@ -108,7 +169,8 @@ export function subscribeUnifiedAuth(callback) {
   const emit = () => {
     const discord = getDiscordSession();
     const discordUser = discord?.user || null;
-    const discordAvatar = buildDiscordAvatarUrl(discordUser);
+    const cosmetics = extractDiscordCosmetics(discordUser);
+    const discordAvatar = cosmetics.avatarUrl;
     const googleAvatar = latestFirebase?.photoURL || null;
 
     const authenticated = Boolean(discordUser || latestFirebase?.authenticated);
@@ -129,6 +191,7 @@ export function subscribeUnifiedAuth(callback) {
       authenticated,
       provider,
       avatarUrl,
+      cosmetics,
       displayName,
       handle,
       email: latestFirebase?.email || "",
