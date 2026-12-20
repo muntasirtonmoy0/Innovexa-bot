@@ -44,7 +44,24 @@ export default async function handler(req, res) {
   }
 
   const user = await userRes.json();
-  const guilds = guildsRes.ok ? await guildsRes.json() : [];
+  const rawGuilds = guildsRes.ok ? await guildsRes.json() : [];
+
+  // Keep only guilds where the user is Owner, Admin (0x8), or Manage Guild (0x20)
+  const slimGuilds = Array.isArray(rawGuilds)
+    ? rawGuilds
+        .filter((g) => {
+          const perms = BigInt(g.permissions || "0");
+          return Boolean(g.owner) || (perms & 0x8n) !== 0n || (perms & 0x20n) !== 0n;
+        })
+        .slice(0, 40)
+        .map((g) => ({
+          id: String(g.id),
+          name: String(g.name || "").slice(0, 60),
+          icon: g.icon || null,
+          owner: Boolean(g.owner),
+          permissions: String(g.permissions || "0")
+        }))
+    : [];
 
   let returnTo = "/account";
   if (state) {
@@ -67,15 +84,16 @@ export default async function handler(req, res) {
         discriminator: user.discriminator || "0",
         avatar: user.avatar || null,
         banner: user.banner || null,
-        accent_color: user.accent_color || null,
         public_flags: user.public_flags || 0,
-        avatar_decoration_data: user.avatar_decoration_data || null
+        avatar_decoration_data: user.avatar_decoration_data
+          ? { asset: user.avatar_decoration_data.asset, sku_id: user.avatar_decoration_data.sku_id }
+          : null
       },
-      guilds: Array.isArray(guilds) ? guilds : [],
+      guilds: slimGuilds,
       syncedAt: Date.now()
     }),
     "utf8"
-  ).toString("base64");
+  ).toString("base64url");
 
   const sep = returnTo.includes("?") ? "&" : "?";
   res.writeHead(302, {
