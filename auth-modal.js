@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { auth as defaultAuth } from "./firebase-config.js";
+import { startDiscordOAuth } from "./discord-auth.js";
 
 export function mountAuthModal(auth, { onSuccess } = {}) {
   const existing = document.getElementById("innovexa-auth-modal");
@@ -50,6 +51,7 @@ export function mountAuthModal(auth, { onSuccess } = {}) {
         font-weight: 700; font-size: 13px; cursor: pointer; letter-spacing: 0.03em;
       }
       .ix-btn-google { background: #22d3ee; color: #041019; }
+      .ix-btn-discord { background: #4f46e5; color: #fff; margin-top: 8px; }
       .ix-btn-primary { background: #0ea5e9; color: #fff; margin-top: 8px; }
       .ix-btn-ghost {
         background: transparent; color: #cbd5e1;
@@ -75,15 +77,16 @@ export function mountAuthModal(auth, { onSuccess } = {}) {
     <div class="ix-auth-card" role="dialog" aria-modal="true">
       <div class="ix-badge">INNOVEXA IDENTITY</div>
       <h2 class="ix-title">Sign in to Control Panel</h2>
-      <p class="ix-sub">Choose Google or Email to recognize your account and sync your workspace.</p>
+      <p class="ix-sub">Choose Discord, Google, or Email to recognize your account and sync your workspace.</p>
 
       <div class="ix-tabs">
-        <button type="button" class="ix-tab active" data-tab="google">Google</button>
+        <button type="button" class="ix-tab active" data-tab="oauth">Discord / Google</button>
         <button type="button" class="ix-tab" data-tab="email">Email & Password</button>
       </div>
 
-      <div id="ix-pane-google">
+      <div id="ix-pane-oauth">
         <button type="button" id="ix-google-btn" class="ix-btn ix-btn-google">CONTINUE WITH GOOGLE</button>
+        <button type="button" id="ix-discord-btn" class="ix-btn ix-btn-discord">CONTINUE WITH DISCORD</button>
       </div>
 
       <form id="ix-pane-email" style="display:none;">
@@ -110,7 +113,7 @@ export function mountAuthModal(auth, { onSuccess } = {}) {
   document.body.appendChild(modal);
 
   const errEl = modal.querySelector("#ix-error");
-  const googlePane = modal.querySelector("#ix-pane-google");
+  const oauthPane = modal.querySelector("#ix-pane-oauth");
   const emailPane = modal.querySelector("#ix-pane-email");
   const emailSubmit = modal.querySelector("#ix-email-submit");
   const toggleSignup = modal.querySelector("#ix-toggle-signup");
@@ -125,13 +128,17 @@ export function mountAuthModal(auth, { onSuccess } = {}) {
       modal.querySelectorAll(".ix-tab").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      googlePane.style.display = tab === "google" ? "block" : "none";
+      oauthPane.style.display = tab === "oauth" ? "block" : "none";
       emailPane.style.display = tab === "email" ? "block" : "none";
       setError("");
     });
   });
 
   modal.querySelector("#ix-close-btn").addEventListener("click", () => modal.remove());
+
+  modal.querySelector("#ix-discord-btn").addEventListener("click", () => {
+    startDiscordOAuth(window.location.pathname || "/account");
+  });
 
   modal.querySelector("#ix-google-btn").addEventListener("click", async () => {
     setError("");
