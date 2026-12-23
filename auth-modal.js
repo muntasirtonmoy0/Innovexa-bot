@@ -4,9 +4,10 @@ import {
   signInWithRedirect,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth as defaultAuth } from "./firebase-config.js";
+import { auth as defaultAuth, ROOT_OWNER_EMAIL } from "./firebase-config.js";
 
 export function mountAuthModal(auth, { onSuccess } = {}) {
   const existing = document.getElementById("innovexa-auth-modal");
@@ -212,4 +213,65 @@ export function openAuthModal(options = {}) {
     return;
   }
   mountAuthModal(defaultAuth);
+}
+
+export function initAuthGuard({ requireAuth = false, onProfile, auth = defaultAuth } = {}) {
+  const hasDiscordSession = () => {
+    try {
+      const raw = localStorage.getItem("ix_discord_session_v1");
+      if (!raw) return false;
+      return Boolean(JSON.parse(raw)?.user?.id);
+    } catch {
+      return false;
+    }
+  };
+
+  const emitGuest = () => {
+    const discordActive = hasDiscordSession();
+    onProfile?.({
+      authenticated: discordActive,
+      uid: null,
+      email: "",
+      displayName: discordActive ? "Discord Operator" : "Guest",
+      photoURL: null,
+      isOwner: false,
+      isStaff: false,
+      restricted: false,
+      allocation: { label: discordActive ? "Discord Connected" : "Guest", maxGuilds: discordActive ? 40 : 0 }
+    });
+  };
+
+  if (!auth) {
+    emitGuest();
+    return () => {};
+  }
+
+  return onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      emitGuest();
+      if (requireAuth && !hasDiscordSession()) {
+        openAuthModal({
+          onSuccess: () => {
+            window.location.reload();
+          }
+        });
+      }
+      return;
+    }
+
+    const emailLower = (user.email || "").toLowerCase().trim();
+    const isOwner = Boolean(ROOT_OWNER_EMAIL && emailLower === ROOT_OWNER_EMAIL.toLowerCase());
+
+    onProfile?.({
+      authenticated: true,
+      uid: user.uid,
+      email: user.email || "",
+      displayName: user.displayName || user.email?.split("@")[0] || "Operator",
+      photoURL: user.photoURL || null,
+      isOwner,
+      isStaff: isOwner,
+      restricted: false,
+      allocation: { label: isOwner ? "Studio Owner" : "Connected", maxGuilds: 50 }
+    });
+  });
 }
