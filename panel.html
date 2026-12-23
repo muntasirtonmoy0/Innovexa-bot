@@ -38,7 +38,7 @@
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-green"></span> Gateway Status</span>
             </div>
-            <div id="kpi-status" class="metric-value" style="color: var(--accent-emerald);">ONLINE</div>
+            <div id="kpi-status" class="metric-value" style="color: var(--text-muted);">NO SYNC</div>
             <div class="sub-metrics-grid">
               <div class="sub-metric-item"><span>Shard</span><strong id="kpi-shard">#01</strong></div>
               <div class="sub-metric-item"><span>Ping</span><strong id="kpi-ping">0 ms</strong></div>
@@ -259,7 +259,7 @@
       MODULE_LABELS[key] || String(key).replace(/[_-]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 
     let currentGuildId = "";
-    let currentGuildData = {};
+    let currentGuildData = null;
     let syncedCommands = [];
     let latestBotGuilds = [];
     let latestAuthState = null;
@@ -298,18 +298,19 @@
     const saveConfig = async () => {
       if (!currentGuildId) return;
       const chosenChannelId = (logChannelIdInput.value || logChannelSelect.value || "").trim();
-      const channels = Array.isArray(currentGuildData.channels) ? currentGuildData.channels : [];
+      const guildData = currentGuildData || {};
+      const channels = Array.isArray(guildData.channels) ? guildData.channels : [];
       const chosenChannel = channels.find((c) => String(c.id) === chosenChannelId);
       const nextChannelsConfig = {
-        ...(currentGuildData.channelsConfig || {}),
-        modlog: chosenChannelId || (currentGuildData.channelsConfig?.modlog || "")
+        ...(guildData.channelsConfig || {}),
+        modlog: chosenChannelId || (guildData.channelsConfig?.modlog || "")
       };
 
       await saveGuildConfig(currentGuildId, {
         prefix: prefixSelect.value || "In",
         logChannelId: chosenChannelId,
         channelsConfig: nextChannelsConfig,
-        autoLogChannelName: chosenChannel?.name || currentGuildData.autoLogChannelName || "",
+        autoLogChannelName: chosenChannel?.name || guildData.autoLogChannelName || "",
         modules: collectModules()
       });
 
@@ -323,18 +324,19 @@
     });
 
     const renderCommandTotals = () => {
-      const stats = currentGuildData.commandStats || {};
+      const guildData = currentGuildData || {};
+      const stats = guildData.commandStats || {};
       const totalExecutions = Object.values(stats).reduce((sum, v) => sum + (Number(v) || 0), 0);
 
       document.getElementById("kpi-cmds").textContent = totalExecutions.toLocaleString();
       document.getElementById("kpi-catalog-count").textContent = String(syncedCommands.length);
-      document.getElementById("kpi-prefix-active").textContent = currentGuildData.prefix || "In";
+      document.getElementById("kpi-prefix-active").textContent = guildData.prefix || "In";
 
-      const cats = currentGuildData.automodCategories || {};
+      const cats = guildData.automodCategories || {};
       const spam = Number(cats.spam || 0);
       const links = Number(cats.links || 0);
       const badwords = Number(cats.badwords || 0);
-      const automodTotal = Number(currentGuildData.automodCount ?? (spam + links + badwords));
+      const automodTotal = Number(guildData.automodCount ?? (spam + links + badwords));
 
       document.getElementById("kpi-automod").textContent = automodTotal.toLocaleString();
       document.getElementById("kpi-automod-sub").textContent = `${spam} / ${links}`;
@@ -409,7 +411,7 @@
     const renderLogChannels = (data = {}) => {
       const channels = Array.isArray(data.channels) ? data.channels : [];
       const cfgCh = data.channelsConfig || {};
-      const botAssignedId = data.botAssignedLogChannelId || cfgCh.modlog || "";
+      const botAssignedId = data.botAssignedLogChannelId || "";
       const botAssignedChannel = channels.find((c) => String(c.id) === String(botAssignedId));
       const botAssignedLabel = data.botAssignedLogChannelName || (botAssignedChannel ? `#${botAssignedChannel.name}` : botAssignedId);
 
@@ -447,19 +449,28 @@
 
       modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Loading synced modules...</div>`;
 
-      unsubGuild = subscribeToGuildConfig(gid, (data) => {
-        currentGuildData = data || {};
-        const online = currentGuildData.online !== false;
-        document.getElementById("kpi-status").textContent = online ? "ONLINE" : "OFFLINE";
-        document.getElementById("kpi-status").style.color = online ? "var(--accent-emerald)" : "#f87171";
-        document.getElementById("kpi-shard").textContent = `#0${Number(currentGuildData.shardId || 0) + 1}`;
-        document.getElementById("kpi-ping").textContent = `${currentGuildData.pingMs ?? 0} ms`;
+      unsubGuild = subscribeToGuildConfig(
+        gid,
+        (data) => {
+          currentGuildData = data;
+          const statusEl = document.getElementById("kpi-status");
+          const hasDoc = Boolean(data && data.id);
+          const online = hasDoc && data.online !== false;
 
-        renderPrefixOptions(currentGuildData);
-        renderLogChannels(currentGuildData);
-        renderModules(currentGuildData.modules || {});
-        renderCommandTotals();
-      });
+          statusEl.textContent = hasDoc ? (online ? "ONLINE" : "OFFLINE") : "NO SYNC";
+          statusEl.style.color = hasDoc ? (online ? "var(--accent-emerald)" : "#f87171") : "var(--text-muted)";
+          document.getElementById("kpi-shard").textContent = `#0${Number(data?.shardId || 0) + 1}`;
+          document.getElementById("kpi-ping").textContent = `${data?.pingMs ?? 0} ms`;
+
+          renderPrefixOptions(data || {});
+          renderLogChannels(data || {});
+          renderModules(data?.modules || {});
+          renderCommandTotals();
+        },
+        (err) => {
+          appendConsole(`ERROR: Failed to sync guild ${gid}: ${err?.message || "listener error"}`);
+        }
+      );
     };
 
     const refreshGuildSelector = () => {
@@ -488,15 +499,23 @@
       } else {
         clearGuildSubscription();
         currentGuildId = "";
-        currentGuildData = {};
+        currentGuildData = null;
         renderModules({});
         renderCommandTotals();
       }
     };
 
-    const dispatchCommand = async (cmdName) => {
+    const dispatchCommand = async (rawCmd) => {
       if (!currentGuildId) return appendConsole("ERROR: Select a Discord server first.");
-      if (!cmdName) return appendConsole("ERROR: Choose or type a command.");
+      const normalizedCmd = String(rawCmd || "").replace(/^\//, "").trim().toLowerCase();
+      if (!normalizedCmd) return appendConsole("ERROR: Choose or type a command.");
+
+      const actorDiscordId = latestAuthState?.discordUser?.id || null;
+      if (!actorDiscordId) {
+        consoleBadge.textContent = "LINK DISCORD";
+        appendConsole("BLOCKED: Link a Discord account first so XenonHost can verify Owner/Admin permissions (requestedByDiscordId is required).");
+        return;
+      }
 
       const channelId = (cmdChannelSelect.value || "").trim();
       const args = {
@@ -512,27 +531,34 @@
       };
 
       const jobRef = await enqueueGuildCommand({
-        command: cmdName,
+        command: normalizedCmd,
         guildId: currentGuildId,
         channelId,
-        requestedByDiscordId: latestAuthState?.discordUser?.id || null,
+        requestedByDiscordId: actorDiscordId,
         args
       });
 
       consoleBadge.textContent = "QUEUED";
-      appendConsole(`Queued ${cmdName} (job ${jobRef.id}) for guild ${currentGuildId}`);
+      appendConsole(`Queued ${normalizedCmd} (job ${jobRef.id}) for guild ${currentGuildId}`);
 
       if (unsubQueueJob) unsubQueueJob();
-      unsubQueueJob = subscribeToQueueJob(jobRef.id, (job) => {
-        const status = String(job.status || "queued").toUpperCase();
-        consoleBadge.textContent = status;
-        const detail = job.output || job.result || job.error || "";
-        appendConsole(`[${status}] ${cmdName}: ${detail || "waiting..."}`);
-        if (job.status === "executed" || job.status === "failed") {
-          unsubQueueJob?.();
-          unsubQueueJob = null;
+      unsubQueueJob = subscribeToQueueJob(
+        jobRef.id,
+        (job) => {
+          const status = String(job.status || "queued").toUpperCase();
+          consoleBadge.textContent = status;
+          const detail = job.output || job.result || job.error || "";
+          appendConsole(`[${status}] ${normalizedCmd}: ${detail || "waiting..."}`);
+          if (job.status === "executed" || job.status === "failed") {
+            unsubQueueJob?.();
+            unsubQueueJob = null;
+          }
+        },
+        (err) => {
+          consoleBadge.textContent = "ERROR";
+          appendConsole(`Queue listener error: ${err?.message || "unknown"}`);
         }
-      });
+      );
     };
 
     document.getElementById("console-prompt-form")?.addEventListener("submit", async (e) => {
@@ -569,11 +595,23 @@
     const unsubCmds = subscribeToBotCommands((cmds) => { syncedCommands = cmds; renderCommandDropdown(); renderCommandTotals(); });
     const unsubTelemetry = subscribeToGlobalTelemetry((t) => {
       if (!t) return;
+      if (t._error) {
+        document.getElementById("global-guilds-val").textContent = "ERR";
+        document.getElementById("global-users-val").textContent = "ERR";
+        appendConsole(`Telemetry sync blocked: ${t._error}`);
+        return;
+      }
       document.getElementById("global-guilds-val").textContent = String(t.totalGuilds ?? 0);
       document.getElementById("global-users-val").textContent = String(t.totalUsers ?? 0);
     });
     const unsubControls = subscribeToGlobalControls((c) => {
-      globalControls = c || {};
+      if (!c) return;
+      if (c._error) {
+        document.getElementById("global-maint-val").textContent = "ERR";
+        appendConsole(`Controls sync blocked: ${c._error}`);
+        return;
+      }
+      globalControls = c;
       document.getElementById("global-maint-val").textContent = globalControls.maintenance ? "ON" : "OFF";
     });
 
