@@ -6,6 +6,8 @@ import {
   addDoc,
   setDoc,
   getDoc,
+  query,
+  orderBy,
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -167,4 +169,32 @@ export function subscribeToQueueJob(jobId, callback, onError) {
       callback({ id: jobId, status: "failed", error: err?.message || "Queue listener error" });
     }
   );
+}
+
+export function subscribeToReviews(callback, onError) {
+  const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(reviews);
+    },
+    (err) => {
+      console.warn("subscribeToReviews error:", err);
+      onError?.(err);
+      callback([]);
+    }
+  );
+}
+
+export async function submitReview(payload = {}) {
+  const ref = await addDoc(collection(db, "reviews"), {
+    name: String(payload.name || "").trim(),
+    server: String(payload.server || "").trim(),
+    stars: String(payload.stars || "★★★★★"),
+    text: String(payload.text || "").trim(),
+    uid: payload.uid || null,
+    createdAt: serverTimestamp()
+  });
+  return ref;
 }
