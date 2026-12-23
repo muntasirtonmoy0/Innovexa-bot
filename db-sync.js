@@ -9,7 +9,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-export function subscribeToGuilds(callback) {
+export function subscribeToGuilds(callback, onError) {
   return onSnapshot(
     collection(db, "guilds"),
     (snap) => {
@@ -18,12 +18,13 @@ export function subscribeToGuilds(callback) {
     },
     (err) => {
       console.warn("subscribeToGuilds error:", err);
+      onError?.(err);
       callback([]);
     }
   );
 }
 
-export function subscribeToGuildConfig(guildId, callback) {
+export function subscribeToGuildConfig(guildId, callback, onError) {
   if (!guildId) return () => {};
   return onSnapshot(
     doc(db, "guilds", String(guildId)),
@@ -32,12 +33,13 @@ export function subscribeToGuildConfig(guildId, callback) {
     },
     (err) => {
       console.warn("subscribeToGuildConfig error:", err);
+      onError?.(err);
       callback(null);
     }
   );
 }
 
-export function subscribeToBotCommands(callback) {
+export function subscribeToBotCommands(callback, onError) {
   return onSnapshot(
     collection(db, "bot_commands"),
     (snap) => {
@@ -46,24 +48,33 @@ export function subscribeToBotCommands(callback) {
     },
     (err) => {
       console.warn("subscribeToBotCommands error:", err);
+      onError?.(err);
       callback([]);
     }
   );
 }
 
-export function subscribeToGlobalTelemetry(callback) {
+export function subscribeToGlobalTelemetry(callback, onError) {
   return onSnapshot(
     doc(db, "bot_global", "telemetry"),
     (snap) => callback(snap.exists() ? snap.data() : null),
-    () => callback(null)
+    (err) => {
+      console.warn("subscribeToGlobalTelemetry error:", err);
+      onError?.(err);
+      callback({ _error: err?.message || "Permission or listener error" });
+    }
   );
 }
 
-export function subscribeToGlobalControls(callback) {
+export function subscribeToGlobalControls(callback, onError) {
   return onSnapshot(
     doc(db, "bot_global", "controls"),
     (snap) => callback(snap.exists() ? snap.data() : null),
-    () => callback(null)
+    (err) => {
+      console.warn("subscribeToGlobalControls error:", err);
+      onError?.(err);
+      callback({ _error: err?.message || "Permission or listener error" });
+    }
   );
 }
 
@@ -77,8 +88,9 @@ export async function getAdminRole(uid) {
     const isOwner = Boolean(data.isOwner || role === "owner");
     const isAdmin = Boolean(isOwner || data.isAdmin || role === "admin");
     return { isOwner, isAdmin, role: data.role || (isOwner ? "owner" : isAdmin ? "admin" : null) };
-  } catch {
-    return { isOwner: false, isAdmin: false, role: null };
+  } catch (err) {
+    console.warn("getAdminRole error:", err);
+    return { isOwner: false, isAdmin: false, role: null, error: err?.message || "Lookup failed" };
   }
 }
 
@@ -126,7 +138,7 @@ export async function enqueueGuildCommand({
   return ref;
 }
 
-export function subscribeToQueueJob(jobId, callback) {
+export function subscribeToQueueJob(jobId, callback, onError) {
   if (!jobId) return () => {};
   return onSnapshot(
     doc(db, "guild_command_queue", String(jobId)),
@@ -135,7 +147,9 @@ export function subscribeToQueueJob(jobId, callback) {
       callback({ id: snap.id, ...snap.data() });
     },
     (err) => {
-      callback({ id: jobId, status: "failed", error: err?.message || "Listener error" });
+      console.warn("subscribeToQueueJob error:", err);
+      onError?.(err);
+      callback({ id: jobId, status: "failed", error: err?.message || "Queue listener error" });
     }
   );
 }
