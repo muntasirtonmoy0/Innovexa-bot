@@ -12,7 +12,7 @@
   <div class="page-wrapper">
     <main class="workspace-main">
       <div class="container">
-        <!-- Dashboard Utility Header -->
+        <!-- 5. Server & Time Controls -->
         <div class="dash-topbar">
           <div>
             <span class="mono-eyebrow">Guild Workspace</span>
@@ -21,60 +21,57 @@
 
           <div class="dash-controls">
             <select id="guild-selector" class="control-select" aria-label="Select Server">
-              <option value="eternal">Eternal SMP Community (14,820 members)</option>
-              <option value="Innovexa">Innovexa Official HQ (4,190 members)</option>
-              <option value="dev">Dev Sandbox Guild (82 members)</option>
+              <option value="">Connect Discord to load servers...</option>
             </select>
-            <select class="control-select" aria-label="Time Window">
-              <option>Last 24 Hours</option>
-              <option selected>Last 7 Days</option>
-              <option>Last 30 Days</option>
+            <select id="window-selector" class="control-select" aria-label="Time Window">
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d" selected>Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
             </select>
           </div>
         </div>
 
-        <!-- 12-Column Aegis Bento Grid -->
         <div class="bento-grid">
-          <!-- KPI 1 -->
+          <!-- 1. Gateway Status -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-green"></span> Gateway Status</span>
             </div>
-            <div class="metric-value" style="color: var(--accent-emerald);">ONLINE</div>
+            <div id="kpi-status" class="metric-value" style="color: var(--accent-emerald);">ONLINE</div>
             <div class="sub-metrics-grid">
-              <div class="sub-metric-item"><span>Shard</span><strong>#01 / 04</strong></div>
-              <div class="sub-metric-item"><span>Ping</span><strong>15 ms</strong></div>
+              <div class="sub-metric-item"><span>Shard</span><strong id="kpi-shard">#01</strong></div>
+              <div class="sub-metric-item"><span>Ping</span><strong id="kpi-ping">0 ms</strong></div>
             </div>
-            <div class="thin-progress"><div class="thin-progress-fill" style="width: 98%;"></div></div>
+            <div class="thin-progress"><div class="thin-progress-fill" style="width: 99%;"></div></div>
           </div>
 
-          <!-- KPI 2 -->
+          <!-- 2. Commands Run (Real-time synced prefix + slash count) -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-cyan"></span> Commands Run</span>
             </div>
-            <div class="metric-value">18,492</div>
+            <div id="kpi-cmds" class="metric-value">0</div>
             <div class="sub-metrics-grid">
-              <div class="sub-metric-item"><span>Slash</span><strong>16,110</strong></div>
-              <div class="sub-metric-item"><span>Prefix</span><strong>2,382</strong></div>
+              <div class="sub-metric-item"><span>Slash</span><strong id="kpi-slash-count">0</strong></div>
+              <div class="sub-metric-item"><span>Prefix</span><strong id="kpi-prefix-count">0</strong></div>
             </div>
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 76%;"></div></div>
           </div>
 
-          <!-- KPI 3 -->
+          <!-- 3. AutoMod Actions (Real-time synced) -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-amber"></span> AutoMod Actions</span>
             </div>
-            <div class="metric-value">342</div>
+            <div id="kpi-automod" class="metric-value">0</div>
             <div class="sub-metrics-grid">
-              <div class="sub-metric-item"><span>Spam Blocked</span><strong>291</strong></div>
-              <div class="sub-metric-item"><span>Timeouts</span><strong>51</strong></div>
+              <div class="sub-metric-item"><span>Synced Rules</span><strong id="kpi-rules-count">0</strong></div>
+              <div class="sub-metric-item"><span>Role</span><strong id="kpi-role">—</strong></div>
             </div>
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 44%;"></div></div>
           </div>
 
-          <!-- Circular KPI Widget -->
+          <!-- 4. Circular Health KPI (99%) -->
           <div class="glass-card metric-card col-span-3" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
             <div style="position: relative; width: 108px; height: 108px;">
               <svg width="108" height="108" viewBox="0 0 108 108">
@@ -87,137 +84,72 @@
                   stroke="#818cf8"
                   stroke-width="10"
                   stroke-dasharray="276.46"
-                  stroke-dashoffset="16"
+                  stroke-dashoffset="2.76"
                   stroke-linecap="round"
                   transform="rotate(-90 54 54)"
                 />
               </svg>
               <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <strong style="font-family: var(--font-display); font-size: 22px; line-height: 1;">94%</strong>
+                <strong style="font-family: var(--font-display); font-size: 22px; line-height: 1;">99%</strong>
                 <span style="font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; color: var(--text-muted); margin-top: 3px;">Health</span>
               </div>
             </div>
           </div>
 
-          <!-- Module Toggles Panel (Span 6) -->
+          <!-- 6. Dynamic Modules Panel -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
                 <span class="mono-eyebrow">Active Modules</span>
-                <h2 style="font-family: var(--font-display); font-size: 18px;">Automation & Protection</h2>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Automation &amp; Protection</h2>
               </div>
               <span class="badge badge-cyan">Live Sync</span>
             </div>
-
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
-                <div>
-                  <strong style="display: block; font-size: 14px;">Neural AutoMod Filter</strong>
-                  <span style="font-size: 12px; color: var(--text-slate);">Block phishing links, mass mentions, and token grabbers</span>
-                </div>
-                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
-                <div>
-                  <strong style="display: block; font-size: 14px;">Anti-Raid Join Gate</strong>
-                  <span style="font-size: 12px; color: var(--text-slate);">Trigger verification challenge if &gt;15 joins occur in 10s</span>
-                </div>
-                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
-                <div>
-                  <strong style="display: block; font-size: 14px;">Welcome & Role Cards</strong>
-                  <span style="font-size: 12px; color: var(--text-slate);">Send custom obsidian welcome banners in #welcome</span>
-                </div>
-                <label class="toggle-switch"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border-hairline);">
-                <div>
-                  <strong style="display: block; font-size: 14px;">Voice XP & Leveling</strong>
-                  <span style="font-size: 12px; color: var(--text-slate);">Award activity XP and auto-assign tier roles</span>
-                </div>
-                <label class="toggle-switch"><input type="checkbox" /><span class="toggle-slider"></span></label>
-              </div>
+            <div id="modules-list" style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="color:var(--text-muted);font-size:13px;">Select a server to sync modules.</div>
             </div>
           </div>
 
-          <!-- Top Commands Ranked List (Span 6) -->
+          <!-- 7. Real-time Top Executed Commands -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
                 <span class="mono-eyebrow">Telemetry</span>
                 <h2 style="font-family: var(--font-display); font-size: 18px;">Top Executed Commands</h2>
               </div>
-              <span class="mono-eyebrow" style="color: var(--text-muted);">7D VOLUME</span>
+              <span class="mono-eyebrow" style="color: var(--text-muted);">LIVE</span>
             </div>
-
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <div class="ranked-row">
-                <span class="ranked-key">/help</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 92%;"></div></div>
-                <span class="ranked-count">4,810</span>
-              </div>
-              <div class="ranked-row">
-                <span class="ranked-key">/purge</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 74%;"></div></div>
-                <span class="ranked-count">3,420</span>
-              </div>
-              <div class="ranked-row">
-                <span class="ranked-key">/timeout</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 58%;"></div></div>
-                <span class="ranked-count">2,190</span>
-              </div>
-              <div class="ranked-row">
-                <span class="ranked-key">/userinfo</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 45%;"></div></div>
-                <span class="ranked-count">1,640</span>
-              </div>
-              <div class="ranked-row">
-                <span class="ranked-key">/ticket-create</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 34%;"></div></div>
-                <span class="ranked-count">1,120</span>
-              </div>
-              <div class="ranked-row">
-                <span class="ranked-key">/ban</span>
-                <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width: 19%;"></div></div>
-                <span class="ranked-count">485</span>
-              </div>
+            <div id="cmd-stats-list" style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="color:var(--text-muted);font-size:13px;">No command execution data yet.</div>
             </div>
           </div>
 
-          <!-- Core Configuration Form (Span 12) -->
+          <!-- 8. Prefix & Moderation Log Channel Only -->
           <div class="glass-card col-span-12" style="padding: 24px;">
             <span class="mono-eyebrow">Core Parameters</span>
-            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix, Channels & Embed Theme</h2>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix &amp; Moderation Log Channel</h2>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
               <div>
-                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Legacy Command Prefix</label>
-                <input type="text" class="control-input" value="!" style="width: 100%;" />
-              </div>
-              <div>
-                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Moderation Log Channel</label>
-                <select class="control-select" style="width: 100%;">
-                  <option>#mod-logs</option>
-                  <option>#audit-trail</option>
-                  <option>#staff-alerts</option>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Server Prefix</label>
+                <select id="cfg-prefix" class="control-select" style="width: 100%;">
+                  <option value="!">!</option>
+                  <option value=".">.</option>
+                  <option value="?">?</option>
+                  <option value="$">$</option>
+                  <option value="ix!">ix!</option>
                 </select>
               </div>
               <div>
-                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Embed Accent Hex</label>
-                <input type="text" class="control-input" value="#38BDF8" style="width: 100%;" />
-              </div>
-              <div>
-                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Bot Nickname</label>
-                <input type="text" class="control-input" value="Innovexa Guard" style="width: 100%;" />
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Moderation Log Channel</label>
+                <select id="cfg-log-channel" class="control-select" style="width: 100%;">
+                  <option value="">Select synced Discord channel...</option>
+                </select>
               </div>
             </div>
 
             <p id="save-toast" style="margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald); display: none;">
-              ✓ Configuration pushed to Shard #01 in 18ms.
+              ✓ Configuration synced to Firestore.
             </p>
           </div>
         </div>
@@ -229,30 +161,159 @@
   <script type="module">
     import { renderNavbar } from "./navbar.js";
     import { initAuthGuard } from "./auth-modal.js";
+    import { subscribeUnifiedAuth } from "./discord-auth.js";
+    import { subscribeToGuilds, subscribeToGuildConfig, subscribeToBotCommands, saveGuildConfig } from "./db-sync.js";
+
+    const MODULE_META = {
+      automod: { title: "Neural AutoMod Filter", desc: "Block phishing links, spam, and token grabbers" },
+      antiRaid: { title: "Anti-Raid Join Gate", desc: "Verify burst joins automatically" },
+      welcome: { title: "Welcome & Role Cards", desc: "Send welcome embeds in assigned channel" },
+      voiceXp: { title: "Voice XP & Leveling", desc: "Activity XP and tier roles" }
+    };
+
+    let currentGuildId = "";
+    let currentGuildData = {};
+    let syncedCommands = [];
+    let latestBotGuilds = [];
+    let latestAuthState = null;
+    let unsubGuild = null;
+
+    const selector = document.getElementById("guild-selector");
+    const prefixSelect = document.getElementById("cfg-prefix");
+    const logChannelSelect = document.getElementById("cfg-log-channel");
+    const modulesList = document.getElementById("modules-list");
+
+    const collectModules = () => {
+      const state = {};
+      modulesList.querySelectorAll('input[type="checkbox"][data-mod]').forEach((cb) => {
+        state[cb.dataset.mod] = cb.checked;
+      });
+      return state;
+    };
+
+    const saveConfig = async () => {
+      if (!currentGuildId) return;
+      await saveGuildConfig(currentGuildId, {
+        prefix: prefixSelect.value || "!",
+        logChannelId: logChannelSelect.value || "",
+        modules: collectModules()
+      });
+      const toast = document.getElementById("save-toast");
+      toast.style.display = "block";
+      setTimeout(() => (toast.style.display = "none"), 3000);
+    };
 
     renderNavbar("#navbar-mount", {
-      primaryCta: {
-        label: "Save Changes",
-        href: "#save",
-        onPrimaryClick: () => document.getElementById("save-config-btn")?.click()
-      }
+      primaryCta: { label: "Save Changes", href: "#save", onPrimaryClick: saveConfig }
     });
 
-    initAuthGuard({
-      requireAuth: true,
-      onProfile: (profile) => {
-        console.log("Active allocation:", profile.allocation);
+    initAuthGuard({ requireAuth: true });
+
+    const renderCommandTotals = () => {
+      const stats = currentGuildData.commandStats || {};
+      const slashCmds = syncedCommands.filter((c) => c.type !== "prefix").length;
+      const prefixCmds = syncedCommands.filter((c) => c.type === "prefix").length;
+      const totalSynced = syncedCommands.length || Object.keys(stats).length;
+      const totalExecutions = Object.values(stats).reduce((sum, v) => sum + (Number(v) || 0), 0);
+
+      document.getElementById("kpi-cmds").textContent = (syncedCommands.length ? totalSynced : totalExecutions).toLocaleString();
+      document.getElementById("kpi-slash-count").textContent = slashCmds.toLocaleString();
+      document.getElementById("kpi-prefix-count").textContent = prefixCmds.toLocaleString();
+
+      const entries = Object.entries(stats).sort((a, b) => Number(b[1]) - Number(a[1])).slice(0, 6);
+      const maxVal = Math.max(1, ...entries.map(([, v]) => Number(v) || 0));
+      const cmdList = document.getElementById("cmd-stats-list");
+      cmdList.innerHTML = entries.length
+        ? entries.map(([name, count]) => `
+            <div class="ranked-row">
+              <span class="ranked-key">/${name}</span>
+              <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width:${Math.round((Number(count) / maxVal) * 100)}%;"></div></div>
+              <span class="ranked-count">${Number(count).toLocaleString()}</span>
+            </div>
+          `).join("")
+        : `<div style="color:var(--text-muted);font-size:13px;">No command execution data yet.</div>`;
+    };
+
+    const renderModules = (modulesObj = {}) => {
+      const keys = Array.from(new Set([...Object.keys(MODULE_META), ...Object.keys(modulesObj)]));
+      modulesList.innerHTML = keys.map((key) => {
+        const meta = MODULE_META[key] || { title: key, desc: "Synced bot module" };
+        const checked = Boolean(modulesObj[key]);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border-hairline);">
+            <div>
+              <strong style="display:block;font-size:14px;">${meta.title}</strong>
+              <span style="font-size:12px;color:var(--text-slate);">${meta.desc}</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" data-mod="${key}" ${checked ? "checked" : ""} />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        `;
+      }).join("");
+
+      modulesList.querySelectorAll('input[type="checkbox"][data-mod]').forEach((cb) => {
+        cb.addEventListener("change", saveConfig);
+      });
+    };
+
+    const bindGuild = (gid) => {
+      currentGuildId = gid;
+      if (unsubGuild) unsubGuild();
+      if (!gid) return;
+
+      const userGuild = (latestAuthState?.manageableGuilds || []).find((g) => g.id === gid);
+      document.getElementById("kpi-role").textContent = userGuild?.roleLabel || "Admin";
+
+      unsubGuild = subscribeToGuildConfig(gid, (data) => {
+        currentGuildData = data || {};
+        document.getElementById("kpi-status").textContent = currentGuildData.online === false ? "OFFLINE" : "ONLINE";
+        document.getElementById("kpi-shard").textContent = `#0${Number(currentGuildData.shardId || 0) + 1}`;
+        document.getElementById("kpi-ping").textContent = `${currentGuildData.pingMs ?? 0} ms`;
+        document.getElementById("kpi-automod").textContent = Number(currentGuildData.automodCount || 0).toLocaleString();
+        document.getElementById("kpi-rules-count").textContent = String(Object.keys(currentGuildData.modules || {}).length);
+
+        const prefixVal = currentGuildData.prefix || "!";
+        if (!Array.from(prefixSelect.options).some((o) => o.value === prefixVal)) {
+          prefixSelect.insertAdjacentHTML("afterbegin", `<option value="${prefixVal}">${prefixVal}</option>`);
+        }
+        prefixSelect.value = prefixVal;
+
+        const channels = Array.isArray(currentGuildData.channels) ? currentGuildData.channels : [];
+        logChannelSelect.innerHTML =
+          `<option value="">Select synced Discord channel...</option>` +
+          channels.map((ch) => `<option value="${ch.id}">#${ch.name}</option>`).join("");
+        logChannelSelect.value = currentGuildData.logChannelId || "";
+
+        renderModules(currentGuildData.modules || {});
+        renderCommandTotals();
+      });
+    };
+
+    const refreshGuildSelector = () => {
+      const manageable = latestAuthState?.manageableGuilds || [];
+      const botMap = new Map(latestBotGuilds.map((g) => [String(g.id), g]));
+
+      const options = manageable.map((g) => {
+        const live = botMap.get(g.id);
+        const countText = typeof live?.memberCount === "number" ? ` · ${live.memberCount.toLocaleString()} members` : "";
+        return `<option value="${g.id}">${g.name}${countText} (${g.roleLabel})</option>`;
+      });
+
+      selector.innerHTML = options.length
+        ? options.join("")
+        : `<option value="">No Owner/Admin Discord servers detected</option>`;
+
+      if (manageable[0] && currentGuildId !== manageable[0].id) {
+        bindGuild(manageable[0].id);
       }
-    });
-  </script>
-  <script>
-    document.getElementById('save-config-btn')?.addEventListener('click', () => {
-      const toast = document.getElementById('save-toast');
-      if (toast) {
-        toast.style.display = 'block';
-        setTimeout(() => (toast.style.display = 'none'), 3500);
-      }
-    });
+    };
+
+    subscribeUnifiedAuth((state) => { latestAuthState = state; refreshGuildSelector(); });
+    subscribeToGuilds((guilds) => { latestBotGuilds = guilds; refreshGuildSelector(); });
+    subscribeToBotCommands((cmds) => { syncedCommands = cmds; renderCommandTotals(); });
+    selector.addEventListener("change", () => bindGuild(selector.value));
   </script>
 </body>
 </html>
