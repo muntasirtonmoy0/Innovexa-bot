@@ -28,9 +28,9 @@
         <div class="bento-grid">
           <!-- Profile Card (Span 4) -->
           <div class="glass-card col-span-4" style="padding: 0; overflow: hidden;">
-           <div id="account-banner-wrap" style="height: 112px; background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(79,70,229,0.28)); display:flex; align-items:flex-end; padding:10px 14px; background-size:cover; background-position:center;">
-             <span id="account-banner-status" class="badge badge-cyan" style="display:none; background:rgba(10,11,16,0.78);">No Discord Banner</span>
-           </div>
+            <div id="account-banner-wrap" style="height: 112px; background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(79,70,229,0.28)); display:flex; align-items:flex-end; padding:10px 14px; background-size:cover; background-position:center;">
+              <span id="account-banner-status" class="badge badge-cyan" style="display:none; background:rgba(10,11,16,0.78);">No Discord Banner</span>
+            </div>
 
             <div style="padding: 20px 24px 24px;">
               <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px; margin-top: -42px;">
@@ -160,15 +160,16 @@
 
       if (state.provider === "discord" && cosmetics.bannerUrl) {
         bannerWrap.style.backgroundImage = `url("${cosmetics.bannerUrl}")`;
-        bannerStatus.textContent = cosmetics.bannerAnimated ? "Animated Banner" : "Discord Banner";
+        bannerStatus.style.display = "none";
         bannerDetail.textContent = cosmetics.bannerNotice;
       } else if (state.provider === "discord") {
         bannerWrap.style.backgroundImage = "none";
+        bannerStatus.style.display = "inline-flex";
         bannerStatus.textContent = "No Nitro Banner";
         bannerDetail.textContent = "Banner not available (no Nitro or unset)";
       } else {
         bannerWrap.style.backgroundImage = "none";
-        bannerStatus.textContent = "No Discord Banner";
+        bannerStatus.style.display = "none";
         bannerDetail.textContent = "Connect Discord to sync banner";
       }
 
