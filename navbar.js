@@ -1,85 +1,94 @@
+import { subscribeUnifiedAuth, signOutAll } from "./discord-auth.js";
 import { openAuthModal } from "./auth-modal.js";
 
-const NAV_ITEMS = [
-  { label: "Overview", href: "/" },
-  { label: "Setup Guide", href: "/guide" },
-  { label: "Reviews", href: "/review" },
-  { label: "Control Panel", href: "/panel" },
-  { label: "Master Admin", href: "/admin-owner_panel", requiresStaff: true }
+const DEFAULT_LINKS = [
+  { label: "Overview", href: "./index.html" },
+  { label: "Setup Guide", href: "./guide.html" },
+  { label: "Reviews", href: "./review.html" },
+  { label: "Control Panel", href: "./panel.html" }
 ];
 
-function currentPath() {
-  const p = window.location.pathname;
-  if (!p || p === "/index.html") return "/";
-  return p.replace(/\.html$/, "");
-}
+const escapeHtml = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 
 export function renderNavbar(mountSelector = "#navbar-mount", options = {}) {
-  const mount = typeof mountSelector === "string"
-    ? document.querySelector(mountSelector)
-    : mountSelector;
+  const mount = typeof mountSelector === "string" ? document.querySelector(mountSelector) : mountSelector;
   if (!mount) return;
 
-  const activePath = currentPath();
-  const primaryCta = options.primaryCta || { label: "Launch Panel", href: "/panel" };
+  const links = Array.isArray(options.links) && options.links.length ? options.links : DEFAULT_LINKS;
+  const currentPath = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const primaryCta = options.primaryCta || null;
 
   mount.innerHTML = `
     <header class="navbar">
       <div class="nav-inner">
-        <a href="/" class="brand-logo">
+        <a href="./index.html" class="brand-logo">
           <div class="brand-emblem">IX</div>
           <div class="brand-text">
-            <span class="brand-title">Innovbexa</span>
+            <span class="brand-title">Innovexa</span>
             <span class="brand-sub">Studio</span>
           </div>
         </a>
-        <nav class="nav-links" id="ix-nav-links"></nav>
-        <div class="nav-actions" id="ix-nav-actions"></div>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          ${links.map((item) => {
+            const targetFile = (item.href.split("/").pop() || "").toLowerCase();
+            const isActive = currentPath === targetFile;
+            return `<a href="${escapeHtml(item.href)}" class="${isActive ? "active" : ""}">${escapeHtml(item.label)}</a>`;
+          }).join("")}
+        </nav>
+
+        <div class="nav-actions" id="ix-nav-actions">
+          <button type="button" id="ix-nav-signin-btn" class="btn btn-ghost">Sign In</button>
+          <a href="./account.html" id="ix-nav-account-link" class="btn btn-ghost" style="display:none;align-items:center;gap:8px;">
+            <span id="ix-nav-avatar">IX</span>
+            <span id="ix-nav-username">Account</span>
+          </a>
+          ${primaryCta ? `<button type="button" id="ix-nav-primary-cta" class="btn btn-primary">${escapeHtml(primaryCta.label)}</button>` : ""}
+          <button type="button" id="ix-nav-signout-btn" class="btn btn-danger" style="display:none;">Sign Out</button>
+        </div>
       </div>
     </header>
   `;
 
-  const linksEl = mount.querySelector("#ix-nav-links");
-  const actionsEl = mount.querySelector("#ix-nav-actions");
-  let latestState = null;
+  const signInBtn = mount.querySelector("#ix-nav-signin-btn");
+  const accountLink = mount.querySelector("#ix-nav-account-link");
+  const avatarEl = mount.querySelector("#ix-nav-avatar");
+  const usernameEl = mount.querySelector("#ix-nav-username");
+  const signOutBtn = mount.querySelector("#ix-nav-signout-btn");
+  const primaryBtn = mount.querySelector("#ix-nav-primary-cta");
 
-  const paint = (state) => {
-    latestState = state;
-    const canSeeMasterAdmin = Boolean(state?.isOwner || state?.isStaff);
+  signInBtn?.addEventListener("click", () => openAuthModal());
+  signOutBtn?.addEventListener("click", () => signOutAll().catch(() => {}));
 
-    linksEl.innerHTML = NAV_ITEMS
-      .filter((item) => !item.requiresStaff || canSeeMasterAdmin)
-      .map((item) => `<a href="${item.href}" class="${activePath === item.href ? "active" : ""}">${item.label}</a>`)
-      .join("");
+  if (primaryBtn && typeof primaryCta?.onPrimaryClick === "function") {
+    primaryBtn.addEventListener("click", (e) => {
+      if (primaryCta.href === "#save") e.preventDefault();
+      primaryCta.onPrimaryClick(e);
+    });
+  }
 
-    const authLabel = state?.authenticated ? (state.displayName || "Account").split(" ")[0] : "Sign In";
-    const avatarHtml = state?.avatarUrl
-      ? `<img src="${state.avatarUrl}" alt="${state.displayName}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(56,189,248,0.55);" />`
-      : `<span style="width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(56,189,248,0.16);color:#38bdf8;font-family:var(--font-mono);font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,0.35);">IX</span>`;
-
-    const primaryHtml = options.onPrimaryClick
-      ? `<button id="ix-nav-primary-btn" type="button" class="btn btn-primary">${primaryCta.label}</button>`
-      : `<a href="${primaryCta.href}" class="btn btn-primary">${primaryCta.label}</a>`;
-
-    actionsEl.innerHTML = `
-      ${state?.isOwner ? `<span class="badge badge-indigo">OWNER</span>` : ""}
-      <button id="ix-nav-auth-btn" type="button" class="btn btn-ghost">${authLabel}</button>
-      <a href="/account" class="btn btn-ghost" style="padding:6px 12px 6px 6px;display:inline-flex;align-items:center;gap:8px;">
-        ${avatarHtml}
-        <span>Account</span>
-      </a>
-      ${primaryHtml}
-    `;
-
-    mount.querySelector("#ix-nav-auth-btn")?.addEventListener("click", () => openAuthModal(latestState?.rawFirebase || null));
-    if (options.onPrimaryClick) {
-      mount.querySelector("#ix-nav-primary-btn")?.addEventListener("click", options.onPrimaryClick);
+  subscribeUnifiedAuth((state) => {
+    if (state.authenticated) {
+      if (signInBtn) signInBtn.style.display = "none";
+      if (accountLink) accountLink.style.display = "inline-flex";
+      if (signOutBtn) signOutBtn.style.display = "inline-flex";
+      if (usernameEl) usernameEl.textContent = state.displayName || "Account";
+      if (avatarEl) {
+        avatarEl.innerHTML = state.avatarUrl
+          ? `<img src="${escapeHtml(state.avatarUrl)}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;" />`
+          : "IX";
+      }
+    } else {
+      if (signInBtn) signInBtn.style.display = "inline-flex";
+      if (accountLink) accountLink.style.display = "none";
+      if (signOutBtn) signOutBtn.style.display = "none";
     }
-  };
-
-  paint(null);
-
-  import("./discord-auth.js")
-    .then(({ subscribeUnifiedAuth }) => subscribeUnifiedAuth(paint))
-    .catch((err) => console.warn("Navbar auth fallback active:", err));
+  });
 }
