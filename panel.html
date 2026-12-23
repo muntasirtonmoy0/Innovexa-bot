@@ -235,15 +235,34 @@
     const DEFAULT_PREFIX_OPTIONS = ["I", "In", "Inx", "Ins", "Innovexa", "Is"];
     const QUICK_COMMANDS = ["autorole", "setchannel", "setmessage", "purge", "warn", "mute", "ban", "panel", "broadcast", "sync_guild", "refresh_presence"];
     const MODULE_LABELS = {
-      auto_responder: "Auto Responder",
-      auto_reactor: "Auto Reactor",
-      anti_spam: "Anti-Spam",
-      anti_links: "Anti-Links",
-      auto_role: "Auto Role",
+      invite_tracker: "Invite Tracker",
+      anti_auto_ban: "Anti Auto-Ban",
+      anti_auto_deletion_roles_channels: "Anti Auto-Deletion (Roles & Channels)",
+      auto_mute: "Auto Mute",
+      auto_mute_users: "Auto Mute Users",
+      auto_warning: "Auto Warning",
+      anti_auto_warning: "Anti Auto-Warning",
       automod: "AutoMod",
-      anti_raid: "Anti-Raid",
-      welcome: "Welcome System",
-      voice_xp: "Voice XP"
+      voicexp: "Voice XP & Leveling",
+      voice_xp: "Voice XP & Leveling",
+      boost_auto_msg: "Boost Auto Message",
+      goodbye_auto_msg: "Goodbye Auto Message",
+      anti_raid: "Anti-Raid Protection",
+      anti_links: "Anti-Links Filter",
+      invtu_msg_log: "Invite Message Log",
+      invite_msg_log: "Invite Message Log",
+      auto_role: "Auto Role",
+      auto_responder: "Auto Responder",
+      anti_chats: "Anti-Chat Flood",
+      anti_spam: "Anti-Spam Filter",
+      auto_ban: "Auto Ban",
+      level_auto_msg: "Level-Up Auto Message",
+      anti_auto_nuke: "Anti Auto-Nuke",
+      welcome_system: "Welcome System",
+      auto_reactor: "Auto Reactor",
+      welcome_auto_msg: "Welcome Auto Message",
+      msglog: "Message Logs",
+      modlog: "Moderation Logs"
     };
 
     const escapeHtml = (s) =>
@@ -255,8 +274,32 @@
         "'": "&#39;"
       }[c]));
 
-    const formatModuleTitle = (key) =>
-      MODULE_LABELS[key] || String(key).replace(/[_-]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+    const sanitizeDisplayText = (value, fallback = "") => {
+      const str = String(value ?? "").normalize("NFKC");
+      const cleaned = str.replace(/\uFFFD+/g, "").replace(/[\u0000-\u001F\u007F]/g, "").trim();
+      return cleaned || fallback;
+    };
+
+    const formatModuleTitle = (rawKey) => {
+      const cleanKey = String(rawKey ?? "").trim();
+      const normalizedKey = cleanKey
+        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+        .replace(/[.\-\/\s]+/g, "_")
+        .toLowerCase();
+
+      if (MODULE_LABELS[normalizedKey]) return MODULE_LABELS[normalizedKey];
+      if (MODULE_LABELS[cleanKey]) return MODULE_LABELS[cleanKey];
+
+      return (
+        normalizedKey
+          .replace(/\bmsg\b/g, "Message")
+          .replace(/\bauto\b/g, "Auto")
+          .replace(/\bxp\b/g, "XP")
+          .replace(/\bmod\b/g, "Mod")
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (ch) => ch.toUpperCase()) || "Module"
+      );
+    };
 
     let currentGuildId = "";
     let currentGuildData = null;
@@ -264,6 +307,8 @@
     let latestBotGuilds = [];
     let latestAuthState = null;
     let globalControls = {};
+    let pendingModulesOverride = null;
+    let isSavingModules = false;
     let unsubGuild = null;
     let unsubQueueJob = null;
 
@@ -295,32 +340,55 @@
       return state;
     };
 
-    const saveConfig = async () => {
-      if (!currentGuildId) return;
+    const saveConfig = async (opts = {}) => {
+      if (!currentGuildId || isSavingModules) return;
+      isSavingModules = true;
+
       const chosenChannelId = (logChannelIdInput.value || logChannelSelect.value || "").trim();
       const guildData = currentGuildData || {};
       const channels = Array.isArray(guildData.channels) ? guildData.channels : [];
       const chosenChannel = channels.find((c) => String(c.id) === chosenChannelId);
+      const nextModules = pendingModulesOverride || collectModules();
       const nextChannelsConfig = {
         ...(guildData.channelsConfig || {}),
         modlog: chosenChannelId || (guildData.channelsConfig?.modlog || "")
       };
 
-      await saveGuildConfig(currentGuildId, {
-        prefix: prefixSelect.value || "In",
-        logChannelId: chosenChannelId,
-        channelsConfig: nextChannelsConfig,
-        autoLogChannelName: chosenChannel?.name || guildData.autoLogChannelName || "",
-        modules: collectModules()
-      });
+      try {
+        await saveGuildConfig(currentGuildId, {
+          prefix: prefixSelect.value || "In",
+          logChannelId: chosenChannelId,
+          channelsConfig: nextChannelsConfig,
+          autoLogChannelName: chosenChannel?.name || guildData.autoLogChannelName || "",
+          modules: nextModules
+        });
+        pendingModulesOverride = null;
 
-      const toast = document.getElementById("save-toast");
-      toast.style.display = "block";
-      setTimeout(() => (toast.style.display = "none"), 3000);
+        const toast = document.getElementById("save-toast");
+        toast.style.display = "block";
+        setTimeout(() => (toast.style.display = "none"), 3000);
+      } catch (err) {
+        const actorDiscordId = latestAuthState?.discordUser?.id || null;
+        if (opts.changedModule && actorDiscordId) {
+          await enqueueGuildCommand({
+            command: "set_module",
+            guildId: currentGuildId,
+            requestedByDiscordId: actorDiscordId,
+            args: { module: opts.changedModule.key, enabled: opts.changedModule.enabled }
+          });
+          appendConsole(`Direct write blocked; queued set_module (${opts.changedModule.key}=${opts.changedModule.enabled}).`);
+        } else {
+          pendingModulesOverride = null;
+          renderModules(currentGuildData?.modules || {});
+          appendConsole(`Save failed: ${err?.message || "Permission denied"}`);
+        }
+      } finally {
+        isSavingModules = false;
+      }
     };
 
     renderNavbar("#navbar-mount", {
-      primaryCta: { label: "Save Changes", href: "#save", onPrimaryClick: saveConfig }
+      primaryCta: { label: "Save Changes", href: "#save", onPrimaryClick: () => saveConfig() }
     });
 
     const renderCommandTotals = () => {
@@ -374,17 +442,20 @@
     };
 
     const renderModules = (modulesObj = {}) => {
-      const keys = Object.keys(modulesObj || {});
+      const source = pendingModulesOverride || modulesObj || {};
+      const keys = Object.keys(source);
       if (!keys.length) {
         modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No modules synced from bot for this server yet.</div>`;
         return;
       }
+
       modulesList.innerHTML = keys.map((key) => {
-        const checked = Boolean(modulesObj[key]);
+        const checked = Boolean(source[key]);
+        const title = formatModuleTitle(key);
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border-hairline);">
             <div>
-              <strong style="display:block;font-size:14px;">${escapeHtml(formatModuleTitle(key))}</strong>
+              <strong style="display:block;font-size:14px;">${escapeHtml(title)}</strong>
               <span style="font-size:12px;color:var(--text-slate);">${escapeHtml(key)}</span>
             </div>
             <label class="toggle-switch">
@@ -396,7 +467,16 @@
       }).join("");
 
       modulesList.querySelectorAll('input[type="checkbox"][data-mod]').forEach((cb) => {
-        cb.addEventListener("change", saveConfig);
+        cb.addEventListener("change", async () => {
+          const modKey = cb.dataset.mod;
+          const enabled = cb.checked;
+          pendingModulesOverride = {
+            ...(currentGuildData?.modules || {}),
+            ...(pendingModulesOverride || {}),
+            [modKey]: enabled
+          };
+          await saveConfig({ changedModule: { key: modKey, enabled } });
+        });
       });
     };
 
@@ -416,19 +496,19 @@
       const botAssignedLabel = data.botAssignedLogChannelName || (botAssignedChannel ? `#${botAssignedChannel.name}` : botAssignedId);
 
       botLogInput.value = botAssignedLabel
-        ? `${botAssignedLabel}${botAssignedId && botAssignedLabel !== botAssignedId ? ` (${botAssignedId})` : ""}`
+        ? `${sanitizeDisplayText(botAssignedLabel)}${botAssignedId && botAssignedLabel !== botAssignedId ? ` (${botAssignedId})` : ""}`
         : "Not synced from bot yet";
 
       const linkedId = data.logChannelId || cfgCh.modlog || "";
       logChannelSelect.innerHTML =
         `<option value="">Select synced Discord channel...</option>` +
-        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(ch.name)}</option>`).join("");
+        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(sanitizeDisplayText(ch.name, ch.id))}</option>`).join("");
       logChannelSelect.value = channels.some((c) => String(c.id) === String(linkedId)) ? String(linkedId) : "";
       logChannelIdInput.value = linkedId;
 
       cmdChannelSelect.innerHTML =
         `<option value="">Target channel (optional)</option>` +
-        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(ch.name)}</option>`).join("");
+        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(sanitizeDisplayText(ch.name, ch.id))}</option>`).join("");
     };
 
     logChannelSelect.addEventListener("change", () => {
@@ -444,6 +524,7 @@
 
     const bindGuild = (gid) => {
       clearGuildSubscription();
+      pendingModulesOverride = null;
       currentGuildId = gid || "";
       if (!gid) return;
 
@@ -484,8 +565,9 @@
 
       const options = manageable.map((g) => {
         const live = botMap.get(g.id);
+        const safeName = sanitizeDisplayText(live?.name || g.name, `Server ${g.id}`);
         const countText = typeof live?.memberCount === "number" ? ` · ${live.memberCount.toLocaleString()} members` : "";
-        return `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}${countText} (${escapeHtml(g.roleLabel)})</option>`;
+        return `<option value="${escapeHtml(g.id)}">${escapeHtml(safeName)}${countText} (${escapeHtml(g.roleLabel)})</option>`;
       });
 
       selector.innerHTML = options.length
@@ -498,6 +580,7 @@
         if (targetId !== currentGuildId || !unsubGuild) bindGuild(targetId);
       } else {
         clearGuildSubscription();
+        pendingModulesOverride = null;
         currentGuildId = "";
         currentGuildData = null;
         renderModules({});
