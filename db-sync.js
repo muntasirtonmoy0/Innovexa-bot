@@ -1,5 +1,6 @@
-import { db } from "./firebase-config.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
+  getFirestore,
   collection,
   doc,
   addDoc,
@@ -8,6 +9,20 @@ import {
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as fbCfg from "./firebase-config.js";
+
+// Reuse the existing v10 app if present; otherwise initialize using config/options from firebase-config.js
+const v10App = getApps()[0] || null;
+const fallbackConfig =
+  fbCfg.firebaseConfig ||
+  fbCfg.config ||
+  fbCfg.app?.options ||
+  fbCfg.default?.options ||
+  fbCfg.default ||
+  null;
+
+const app = v10App || (fallbackConfig ? initializeApp(fallbackConfig) : undefined);
+export const db = app ? getFirestore(app) : fbCfg.db;
 
 export function subscribeToGuilds(callback, onError) {
   return onSnapshot(
