@@ -306,9 +306,11 @@
     let syncedCommands = [];
     let latestBotGuilds = [];
     let latestAuthState = null;
+    let latestProfile = null;
     let globalControls = {};
     let pendingModulesOverride = null;
     let isSavingModules = false;
+    let isGuildOwner = false;
     let unsubGuild = null;
     let unsubQueueJob = null;
 
@@ -332,6 +334,24 @@
       consoleOutput.scrollTop = consoleOutput.scrollHeight;
     };
 
+    const applyModuleLockState = () => {
+      modulesList.querySelectorAll('input[type="checkbox"][data-mod]').forEach((cb) => {
+        cb.disabled = !isGuildOwner;
+        cb.title = isGuildOwner ? "Toggle module" : "Only the Server Owner or Studio Owner can toggle modules.";
+      });
+    };
+
+    const updateOwnerPermission = async (profile = latestProfile) => {
+      const roleInfo = await getAdminRole(profile?.uid);
+      const discordOwner = Boolean(
+        currentGuildData?.ownerId &&
+        latestAuthState?.discordUser?.id &&
+        String(currentGuildData.ownerId) === String(latestAuthState.discordUser.id)
+      );
+      isGuildOwner = Boolean(roleInfo.isOwner || profile?.isOwner || discordOwner);
+      applyModuleLockState();
+    };
+
     const collectModules = () => {
       const state = {};
       modulesList.querySelectorAll('input[type="checkbox"][data-mod]').forEach((cb) => {
@@ -342,6 +362,14 @@
 
     const saveConfig = async (opts = {}) => {
       if (!currentGuildId || isSavingModules) return;
+
+      if (!isGuildOwner) {
+        appendConsole("BLOCKED: Only the Server Owner can toggle modules.");
+        pendingModulesOverride = null;
+        renderModules(currentGuildData?.modules || {});
+        return;
+      }
+
       isSavingModules = true;
 
       const chosenChannelId = (logChannelIdInput.value || logChannelSelect.value || "").trim();
@@ -478,6 +506,8 @@
           await saveConfig({ changedModule: { key: modKey, enabled } });
         });
       });
+
+      applyModuleLockState();
     };
 
     const renderPrefixOptions = (data = {}) => {
@@ -547,6 +577,7 @@
           renderLogChannels(data || {});
           renderModules(data?.modules || {});
           renderCommandTotals();
+          updateOwnerPermission();
         },
         (err) => {
           appendConsole(`ERROR: Failed to sync guild ${gid}: ${err?.message || "listener error"}`);
@@ -581,6 +612,7 @@
       } else {
         clearGuildSubscription();
         pendingModulesOverride = null;
+        isGuildOwner = false;
         currentGuildId = "";
         currentGuildData = null;
         renderModules({});
@@ -664,16 +696,22 @@
     initAuthGuard({
       requireAuth: true,
       onProfile: async (profile) => {
+        latestProfile = profile;
         const roleInfo = await getAdminRole(profile?.uid);
         const ownerCard = document.getElementById("owner-console-card");
         if (ownerCard && (roleInfo.isAdmin || profile?.isOwner)) {
           ownerCard.style.display = "block";
           document.getElementById("owner-role-badge").textContent = roleInfo.isOwner || profile?.isOwner ? "OWNER" : "ADMIN";
         }
+        await updateOwnerPermission(profile);
       }
     });
 
-    const unsubAuth = subscribeUnifiedAuth((state) => { latestAuthState = state; refreshGuildSelector(); });
+    const unsubAuth = subscribeUnifiedAuth((state) => {
+      latestAuthState = state;
+      refreshGuildSelector();
+      updateOwnerPermission();
+    });
     const unsubGuilds = subscribeToGuilds((guilds) => { latestBotGuilds = guilds; refreshGuildSelector(); });
     const unsubCmds = subscribeToBotCommands((cmds) => { syncedCommands = cmds; renderCommandDropdown(); renderCommandTotals(); });
     const unsubTelemetry = subscribeToGlobalTelemetry((t) => {
