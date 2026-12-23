@@ -23,6 +23,7 @@
             <select id="guild-selector" class="control-select" aria-label="Select Server">
               <option value="">Connect Discord to load servers...</option>
             </select>
+            <button id="panel-discord-btn" type="button" class="btn btn-indigo" style="display:none;">Connect Discord</button>
             <select id="window-selector" class="control-select" aria-label="Time Window">
               <option value="24h">Last 24 Hours</option>
               <option value="7d" selected>Last 7 Days</option>
@@ -161,7 +162,7 @@
   <script type="module">
     import { renderNavbar } from "./navbar.js";
     import { initAuthGuard } from "./auth-modal.js";
-    import { subscribeUnifiedAuth } from "./discord-auth.js";
+    import { subscribeUnifiedAuth, startDiscordOAuth } from "./discord-auth.js";
     import { subscribeToGuilds, subscribeToGuildConfig, subscribeToBotCommands, saveGuildConfig } from "./db-sync.js";
 
     const MODULE_META = {
@@ -179,9 +180,12 @@
     let unsubGuild = null;
 
     const selector = document.getElementById("guild-selector");
+    const connectDiscordBtn = document.getElementById("panel-discord-btn");
     const prefixSelect = document.getElementById("cfg-prefix");
     const logChannelSelect = document.getElementById("cfg-log-channel");
     const modulesList = document.getElementById("modules-list");
+
+    connectDiscordBtn?.addEventListener("click", () => startDiscordOAuth("/panel"));
 
     const collectModules = () => {
       const state = {};
@@ -295,6 +299,10 @@
       const manageable = latestAuthState?.manageableGuilds || [];
       const botMap = new Map(latestBotGuilds.map((g) => [String(g.id), g]));
 
+      if (connectDiscordBtn) {
+        connectDiscordBtn.style.display = latestAuthState?.provider === "discord" ? "none" : "inline-flex";
+      }
+
       const options = manageable.map((g) => {
         const live = botMap.get(g.id);
         const countText = typeof live?.memberCount === "number" ? ` · ${live.memberCount.toLocaleString()} members` : "";
@@ -305,14 +313,50 @@
         ? options.join("")
         : `<option value="">No Owner/Admin Discord servers detected</option>`;
 
-      if (manageable[0] && currentGuildId !== manageable[0].id) {
-        bindGuild(manageable[0].id);
+      const targetId = manageable.some((g) => g.id === currentGuildId)
+        ? currentGuildId
+        : (manageable[0]?.id || "");
+
+      if (targetId) {
+        selector.value = targetId;
+        if (targetId !== currentGuildId) bindGuild(targetId);
+      } else {
+        currentGuildId = "";
+        if (unsubGuild) {
+          unsubGuild();
+          unsubGuild = null;
+        }
       }
     };
 
-    subscribeUnifiedAuth((state) => { latestAuthState = state; refreshGuildSelector(); });
-    subscribeToGuilds((guilds) => { latestBotGuilds = guilds; refreshGuildSelector(); });
-    subscribeToBotCommands((cmds) => { syncedCommands = cmds; renderCommandTotals(); });
+    try {
+      subscribeUnifiedAuth((state) => {
+        latestAuthState = state;
+        refreshGuildSelector();
+      });
+    } catch (err) {
+      console.warn("Panel Discord auth subscription failed:", err);
+      refreshGuildSelector();
+    }
+
+    try {
+      subscribeToGuilds((guilds) => {
+        latestBotGuilds = Array.isArray(guilds) ? guilds : [];
+        refreshGuildSelector();
+      });
+    } catch (err) {
+      console.warn("Panel guilds subscription failed:", err);
+    }
+
+    try {
+      subscribeToBotCommands((cmds) => {
+        syncedCommands = Array.isArray(cmds) ? cmds : [];
+        renderCommandTotals();
+      });
+    } catch (err) {
+      console.warn("Panel commands subscription failed:", err);
+    }
+
     selector.addEventListener("change", () => bindGuild(selector.value));
   </script>
 </body>
