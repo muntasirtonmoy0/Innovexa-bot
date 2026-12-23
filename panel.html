@@ -12,6 +12,7 @@
   <div class="page-wrapper">
     <main class="workspace-main">
       <div class="container">
+        <!-- 5. Server & Time Controls -->
         <div class="dash-topbar">
           <div>
             <span class="mono-eyebrow">Guild Workspace</span>
@@ -32,6 +33,7 @@
         </div>
 
         <div class="bento-grid">
+          <!-- 1. Gateway Status -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-green"></span> Gateway Status</span>
@@ -44,46 +46,38 @@
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 99%;"></div></div>
           </div>
 
+          <!-- 2. Commands Run (Real-time commandStats sum) -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-cyan"></span> Commands Run</span>
             </div>
             <div id="kpi-cmds" class="metric-value">0</div>
             <div class="sub-metrics-grid">
-              <div class="sub-metric-item"><span>Slash</span><strong id="kpi-slash-count">0</strong></div>
-              <div class="sub-metric-item"><span>Prefix</span><strong id="kpi-prefix-count">0</strong></div>
+              <div class="sub-metric-item"><span>Catalog</span><strong id="kpi-catalog-count">0</strong></div>
+              <div class="sub-metric-item"><span>Prefix</span><strong id="kpi-prefix-active">In</strong></div>
             </div>
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 76%;"></div></div>
           </div>
 
+          <!-- 3. AutoMod Actions -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-amber"></span> AutoMod Actions</span>
             </div>
             <div id="kpi-automod" class="metric-value">0</div>
             <div class="sub-metrics-grid">
-              <div class="sub-metric-item"><span>Synced Rules</span><strong id="kpi-rules-count">0</strong></div>
-              <div class="sub-metric-item"><span>Role</span><strong id="kpi-role">—</strong></div>
+              <div class="sub-metric-item"><span>Spam / Links</span><strong id="kpi-automod-sub">0 / 0</strong></div>
+              <div class="sub-metric-item"><span>Words</span><strong id="kpi-automod-words">0</strong></div>
             </div>
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 44%;"></div></div>
           </div>
 
+          <!-- 4. Circular Health KPI (Fixed 99%) -->
           <div class="glass-card metric-card col-span-3" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
             <div style="position: relative; width: 108px; height: 108px;">
               <svg width="108" height="108" viewBox="0 0 108 108">
                 <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10" />
-                <circle
-                  cx="54"
-                  cy="54"
-                  r="44"
-                  fill="none"
-                  stroke="#818cf8"
-                  stroke-width="10"
-                  stroke-dasharray="276.46"
-                  stroke-dashoffset="2.76"
-                  stroke-linecap="round"
-                  transform="rotate(-90 54 54)"
-                />
+                <circle cx="54" cy="54" r="44" fill="none" stroke="#818cf8" stroke-width="10" stroke-dasharray="276.46" stroke-dashoffset="2.76" stroke-linecap="round" transform="rotate(-90 54 54)" />
               </svg>
               <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                 <strong style="font-family: var(--font-display); font-size: 22px; line-height: 1;">99%</strong>
@@ -92,6 +86,7 @@
             </div>
           </div>
 
+          <!-- 6. Dynamic Modules Panel -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
@@ -105,6 +100,7 @@
             </div>
           </div>
 
+          <!-- 7. Real-time Top Executed Commands -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
@@ -118,6 +114,7 @@
             </div>
           </div>
 
+          <!-- 8. Core Parameters: Prefix & Two Side-by-Side Log Channel Boxes -->
           <div class="glass-card col-span-12" style="padding: 24px;">
             <span class="mono-eyebrow">Core Parameters</span>
             <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix &amp; Moderation Log Channels</h2>
@@ -132,14 +129,7 @@
 
               <div>
                 <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Bot Assigned Log Channel</label>
-                <input
-                  id="cfg-bot-log-channel"
-                  type="text"
-                  class="control-input"
-                  readonly
-                  value="Not synced from bot yet"
-                  style="width: 100%; opacity: 0.85;"
-                />
+                <input id="cfg-bot-log-channel" type="text" class="control-input" readonly value="Not synced from bot yet" style="width: 100%; opacity: 0.85;" />
               </div>
 
               <div>
@@ -148,13 +138,7 @@
                   <select id="cfg-log-channel" class="control-select" style="flex: 1; min-width: 180px;">
                     <option value="">Select synced Discord channel...</option>
                   </select>
-                  <input
-                    id="cfg-log-channel-id"
-                    type="text"
-                    class="control-input"
-                    placeholder="Or paste Channel ID"
-                    style="flex: 1; min-width: 160px;"
-                  />
+                  <input id="cfg-log-channel-id" type="text" class="control-input" placeholder="Or paste Channel ID" style="flex: 1; min-width: 160px;" />
                 </div>
               </div>
             </div>
@@ -162,6 +146,68 @@
             <p id="save-toast" style="margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald); display: none;">
               ✓ Configuration synced to Firestore.
             </p>
+          </div>
+
+          <!-- Inline Command Console Card (guild_command_queue) -->
+          <div class="glass-card col-span-12" style="padding: 24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+              <div>
+                <span class="mono-eyebrow">XenonHost Bridge</span>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Inline Command Console</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span id="console-status-badge" class="badge badge-cyan">IDLE</span>
+                <button id="console-copy-btn" type="button" class="btn btn-ghost">Copy Log</button>
+                <button id="console-clear-btn" type="button" class="btn btn-ghost">Clear</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+              <select id="cmd-select" class="control-select" aria-label="Command">
+                <option value="">Select command...</option>
+              </select>
+              <select id="cmd-channel-select" class="control-select" aria-label="Target Channel">
+                <option value="">Target channel (optional)</option>
+              </select>
+              <input id="cmd-arg-sub" type="text" class="control-input" placeholder="sub (e.g. set/add)" />
+              <input id="cmd-arg-role" type="text" class="control-input" placeholder="roleId" />
+              <input id="cmd-arg-user" type="text" class="control-input" placeholder="targetUserId" />
+              <input id="cmd-arg-amount" type="text" class="control-input" placeholder="amount" />
+              <input id="cmd-arg-duration" type="text" class="control-input" placeholder="duration" />
+              <input id="cmd-arg-type" type="text" class="control-input" placeholder="type" />
+              <input id="cmd-arg-reason" type="text" class="control-input" placeholder="reason" />
+              <input id="cmd-arg-message" type="text" class="control-input" placeholder="messageText" />
+            </div>
+
+            <form id="console-prompt-form" style="display:flex;gap:10px;margin-bottom:12px;">
+              <input
+                id="console-quick-input"
+                type="text"
+                class="control-input"
+                placeholder=">> Type a command (autorole, setchannel, setmessage, purge, warn, mute, ban, panel, broadcast, sync_guild, refresh_presence)"
+                style="flex:1;"
+              />
+              <button type="submit" class="btn btn-primary">Queue</button>
+            </form>
+
+            <pre id="console-output" style="margin:0;padding:14px;border-radius:10px;background:rgba(5,8,15,0.72);border:1px solid var(--border-hairline);font-family:var(--font-mono);font-size:12px;color:#cbd5e1;max-height:220px;overflow:auto;">Ready for guild_command_queue dispatch.</pre>
+          </div>
+
+          <!-- Gated Owner Console Section (admin_roles/{uid}) -->
+          <div id="owner-console-card" class="glass-card col-span-12" style="padding: 24px; display: none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+              <div>
+                <span class="mono-eyebrow">Privileged Controls</span>
+                <h2 style="font-family: var(--font-display); font-size: 18px;">Owner Console (Global Telemetry &amp; Controls)</h2>
+              </div>
+              <span id="owner-role-badge" class="badge badge-indigo">ADMIN</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
+              <div class="glass-card" style="padding:14px;"><span class="mono-eyebrow">Global Guilds</span><strong id="global-guilds-val" style="display:block;font-size:20px;">0</strong></div>
+              <div class="glass-card" style="padding:14px;"><span class="mono-eyebrow">Global Users</span><strong id="global-users-val" style="display:block;font-size:20px;">0</strong></div>
+              <div class="glass-card" style="padding:14px;"><span class="mono-eyebrow">Maintenance Mode</span><strong id="global-maint-val" style="display:block;font-size:20px;">OFF</strong></div>
+            </div>
+            <button id="toggle-maintenance-btn" type="button" class="btn btn-ghost">Toggle Maintenance Flag</button>
           </div>
         </div>
       </div>
@@ -173,9 +219,21 @@
     import { renderNavbar } from "./navbar.js";
     import { initAuthGuard } from "./auth-modal.js";
     import { subscribeUnifiedAuth, startDiscordOAuth } from "./discord-auth.js";
-    import { subscribeToGuilds, subscribeToGuildConfig, subscribeToBotCommands, saveGuildConfig } from "./db-sync.js";
+    import {
+      subscribeToGuilds,
+      subscribeToGuildConfig,
+      subscribeToBotCommands,
+      subscribeToGlobalTelemetry,
+      subscribeToGlobalControls,
+      getAdminRole,
+      saveGuildConfig,
+      saveGlobalControls,
+      enqueueGuildCommand,
+      subscribeToQueueJob
+    } from "./db-sync.js";
 
     const DEFAULT_PREFIX_OPTIONS = ["I", "In", "Inx", "Ins", "Innovexa", "Is"];
+    const QUICK_COMMANDS = ["autorole", "setchannel", "setmessage", "purge", "warn", "mute", "ban", "panel", "broadcast", "sync_guild", "refresh_presence"];
     const MODULE_LABELS = {
       auto_responder: "Auto Responder",
       auto_reactor: "Auto Reactor",
@@ -205,7 +263,9 @@
     let syncedCommands = [];
     let latestBotGuilds = [];
     let latestAuthState = null;
+    let globalControls = {};
     let unsubGuild = null;
+    let unsubQueueJob = null;
 
     const selector = document.getElementById("guild-selector");
     const connectDiscordBtn = document.getElementById("panel-discord-btn");
@@ -214,8 +274,18 @@
     const logChannelSelect = document.getElementById("cfg-log-channel");
     const logChannelIdInput = document.getElementById("cfg-log-channel-id");
     const modulesList = document.getElementById("modules-list");
+    const cmdSelect = document.getElementById("cmd-select");
+    const cmdChannelSelect = document.getElementById("cmd-channel-select");
+    const consoleOutput = document.getElementById("console-output");
+    const consoleBadge = document.getElementById("console-status-badge");
 
     connectDiscordBtn?.addEventListener("click", () => startDiscordOAuth("/panel"));
+
+    const appendConsole = (line) => {
+      const ts = new Date().toLocaleTimeString();
+      consoleOutput.textContent = `${consoleOutput.textContent}\n[${ts}] ${line}`;
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    };
 
     const collectModules = () => {
       const state = {};
@@ -228,14 +298,18 @@
     const saveConfig = async () => {
       if (!currentGuildId) return;
       const chosenChannelId = (logChannelIdInput.value || logChannelSelect.value || "").trim();
-      const chosenChannel = (currentGuildData.channels || []).find((c) => String(c.id) === chosenChannelId);
+      const channels = Array.isArray(currentGuildData.channels) ? currentGuildData.channels : [];
+      const chosenChannel = channels.find((c) => String(c.id) === chosenChannelId);
+      const nextChannelsConfig = {
+        ...(currentGuildData.channelsConfig || {}),
+        modlog: chosenChannelId || (currentGuildData.channelsConfig?.modlog || "")
+      };
 
       await saveGuildConfig(currentGuildId, {
         prefix: prefixSelect.value || "In",
         logChannelId: chosenChannelId,
-        autoLogChannelId: chosenChannelId,
+        channelsConfig: nextChannelsConfig,
         autoLogChannelName: chosenChannel?.name || currentGuildData.autoLogChannelName || "",
-        autoLogEnabled: Boolean(chosenChannelId),
         modules: collectModules()
       });
 
@@ -248,22 +322,23 @@
       primaryCta: { label: "Save Changes", href: "#save", onPrimaryClick: saveConfig }
     });
 
-    initAuthGuard({ requireAuth: true });
-
     const renderCommandTotals = () => {
-      const stats =
-        currentGuildData.commandStats ||
-        currentGuildData.commandUsage ||
-        currentGuildData.stats?.commands ||
-        {};
-      const slashCmds = syncedCommands.filter((c) => c.type !== "prefix").length;
-      const prefixCmds = syncedCommands.filter((c) => c.type === "prefix").length;
-      const totalSynced = syncedCommands.length || Object.keys(stats).length;
+      const stats = currentGuildData.commandStats || {};
       const totalExecutions = Object.values(stats).reduce((sum, v) => sum + (Number(v) || 0), 0);
 
-      document.getElementById("kpi-cmds").textContent = (syncedCommands.length ? totalSynced : totalExecutions).toLocaleString();
-      document.getElementById("kpi-slash-count").textContent = slashCmds.toLocaleString();
-      document.getElementById("kpi-prefix-count").textContent = prefixCmds.toLocaleString();
+      document.getElementById("kpi-cmds").textContent = totalExecutions.toLocaleString();
+      document.getElementById("kpi-catalog-count").textContent = String(syncedCommands.length);
+      document.getElementById("kpi-prefix-active").textContent = currentGuildData.prefix || "In";
+
+      const cats = currentGuildData.automodCategories || {};
+      const spam = Number(cats.spam || 0);
+      const links = Number(cats.links || 0);
+      const badwords = Number(cats.badwords || 0);
+      const automodTotal = Number(currentGuildData.automodCount ?? (spam + links + badwords));
+
+      document.getElementById("kpi-automod").textContent = automodTotal.toLocaleString();
+      document.getElementById("kpi-automod-sub").textContent = `${spam} / ${links}`;
+      document.getElementById("kpi-automod-words").textContent = String(badwords);
 
       const entries = Object.entries(stats)
         .filter(([, count]) => Number(count) > 0)
@@ -282,13 +357,26 @@
         : `<div style="color:var(--text-muted);font-size:13px;">No command execution data yet.</div>`;
     };
 
+    const renderCommandDropdown = () => {
+      const names = Array.from(
+        new Set([
+          ...syncedCommands.map((c) => c.name || c.id).filter(Boolean),
+          ...QUICK_COMMANDS
+        ])
+      );
+      const prev = cmdSelect.value;
+      cmdSelect.innerHTML =
+        `<option value="">Select command...</option>` +
+        names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (prev) cmdSelect.value = prev;
+    };
+
     const renderModules = (modulesObj = {}) => {
       const keys = Object.keys(modulesObj || {});
       if (!keys.length) {
         modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No modules synced from bot for this server yet.</div>`;
         return;
       }
-
       modulesList.innerHTML = keys.map((key) => {
         const checked = Boolean(modulesObj[key]);
         return `
@@ -320,23 +408,25 @@
 
     const renderLogChannels = (data = {}) => {
       const channels = Array.isArray(data.channels) ? data.channels : [];
-      const botAssignedId = data.botAssignedLogChannelId || data.botLogChannelId || "";
+      const cfgCh = data.channelsConfig || {};
+      const botAssignedId = data.botAssignedLogChannelId || cfgCh.modlog || "";
       const botAssignedChannel = channels.find((c) => String(c.id) === String(botAssignedId));
-      const botAssignedLabel =
-        data.botAssignedLogChannelName ||
-        data.botLogChannelName ||
-        (botAssignedChannel ? `#${botAssignedChannel.name}` : botAssignedId);
+      const botAssignedLabel = data.botAssignedLogChannelName || (botAssignedChannel ? `#${botAssignedChannel.name}` : botAssignedId);
 
       botLogInput.value = botAssignedLabel
         ? `${botAssignedLabel}${botAssignedId && botAssignedLabel !== botAssignedId ? ` (${botAssignedId})` : ""}`
         : "Not synced from bot yet";
 
-      const linkedId = data.logChannelId || data.autoLogChannelId || "";
+      const linkedId = data.logChannelId || cfgCh.modlog || "";
       logChannelSelect.innerHTML =
         `<option value="">Select synced Discord channel...</option>` +
         channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(ch.name)}</option>`).join("");
       logChannelSelect.value = channels.some((c) => String(c.id) === String(linkedId)) ? String(linkedId) : "";
       logChannelIdInput.value = linkedId;
+
+      cmdChannelSelect.innerHTML =
+        `<option value="">Target channel (optional)</option>` +
+        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(ch.name)}</option>`).join("");
     };
 
     logChannelSelect.addEventListener("change", () => {
@@ -355,17 +445,15 @@
       currentGuildId = gid || "";
       if (!gid) return;
 
-      const userGuild = (latestAuthState?.manageableGuilds || []).find((g) => g.id === gid);
-      document.getElementById("kpi-role").textContent = userGuild?.roleLabel || "Admin";
       modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Loading synced modules...</div>`;
 
       unsubGuild = subscribeToGuildConfig(gid, (data) => {
         currentGuildData = data || {};
-        document.getElementById("kpi-status").textContent = currentGuildData.online === false ? "OFFLINE" : "ONLINE";
+        const online = currentGuildData.online !== false;
+        document.getElementById("kpi-status").textContent = online ? "ONLINE" : "OFFLINE";
+        document.getElementById("kpi-status").style.color = online ? "var(--accent-emerald)" : "#f87171";
         document.getElementById("kpi-shard").textContent = `#0${Number(currentGuildData.shardId || 0) + 1}`;
         document.getElementById("kpi-ping").textContent = `${currentGuildData.pingMs ?? 0} ms`;
-        document.getElementById("kpi-automod").textContent = Number(currentGuildData.automodCount || 0).toLocaleString();
-        document.getElementById("kpi-rules-count").textContent = String(Object.keys(currentGuildData.modules || {}).length);
 
         renderPrefixOptions(currentGuildData);
         renderLogChannels(currentGuildData);
@@ -393,10 +481,7 @@
         ? options.join("")
         : `<option value="">No Owner/Admin Discord servers detected</option>`;
 
-      const targetId = manageableIds.has(currentGuildId)
-        ? currentGuildId
-        : (manageable[0]?.id || "");
-
+      const targetId = manageableIds.has(currentGuildId) ? currentGuildId : (manageable[0]?.id || "");
       if (targetId) {
         selector.value = targetId;
         if (targetId !== currentGuildId || !unsubGuild) bindGuild(targetId);
@@ -409,35 +494,103 @@
       }
     };
 
-    try {
-      subscribeUnifiedAuth((state) => {
-        latestAuthState = state;
-        refreshGuildSelector();
-      });
-    } catch (err) {
-      console.warn("Panel Discord auth subscription failed:", err);
-      refreshGuildSelector();
-    }
+    const dispatchCommand = async (cmdName) => {
+      if (!currentGuildId) return appendConsole("ERROR: Select a Discord server first.");
+      if (!cmdName) return appendConsole("ERROR: Choose or type a command.");
 
-    try {
-      subscribeToGuilds((guilds) => {
-        latestBotGuilds = Array.isArray(guilds) ? guilds : [];
-        refreshGuildSelector();
-      });
-    } catch (err) {
-      console.warn("Panel guilds subscription failed:", err);
-    }
+      const channelId = (cmdChannelSelect.value || "").trim();
+      const args = {
+        sub: document.getElementById("cmd-arg-sub").value.trim() || undefined,
+        roleId: document.getElementById("cmd-arg-role").value.trim() || undefined,
+        channelId: channelId || undefined,
+        targetUserId: document.getElementById("cmd-arg-user").value.trim() || undefined,
+        amount: document.getElementById("cmd-arg-amount").value.trim() || undefined,
+        duration: document.getElementById("cmd-arg-duration").value.trim() || undefined,
+        type: document.getElementById("cmd-arg-type").value.trim() || undefined,
+        reason: document.getElementById("cmd-arg-reason").value.trim() || undefined,
+        messageText: document.getElementById("cmd-arg-message").value.trim() || undefined
+      };
 
-    try {
-      subscribeToBotCommands((cmds) => {
-        syncedCommands = Array.isArray(cmds) ? cmds : [];
-        renderCommandTotals();
+      const jobRef = await enqueueGuildCommand({
+        command: cmdName,
+        guildId: currentGuildId,
+        channelId,
+        requestedByDiscordId: latestAuthState?.discordUser?.id || null,
+        args
       });
-    } catch (err) {
-      console.warn("Panel commands subscription failed:", err);
-    }
+
+      consoleBadge.textContent = "QUEUED";
+      appendConsole(`Queued ${cmdName} (job ${jobRef.id}) for guild ${currentGuildId}`);
+
+      if (unsubQueueJob) unsubQueueJob();
+      unsubQueueJob = subscribeToQueueJob(jobRef.id, (job) => {
+        const status = String(job.status || "queued").toUpperCase();
+        consoleBadge.textContent = status;
+        const detail = job.output || job.result || job.error || "";
+        appendConsole(`[${status}] ${cmdName}: ${detail || "waiting..."}`);
+        if (job.status === "executed" || job.status === "failed") {
+          unsubQueueJob?.();
+          unsubQueueJob = null;
+        }
+      });
+    };
+
+    document.getElementById("console-prompt-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const quickInput = document.getElementById("console-quick-input");
+      const raw = (quickInput.value || cmdSelect.value || "").trim();
+      const cmdName = raw.split(/\s+/)[0];
+      await dispatchCommand(cmdName);
+      quickInput.value = "";
+    });
+
+    document.getElementById("console-copy-btn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(consoleOutput.textContent || "");
+    });
+    document.getElementById("console-clear-btn")?.addEventListener("click", () => {
+      consoleOutput.textContent = "Console cleared.";
+      consoleBadge.textContent = "IDLE";
+    });
+
+    initAuthGuard({
+      requireAuth: true,
+      onProfile: async (profile) => {
+        const roleInfo = await getAdminRole(profile?.uid);
+        const ownerCard = document.getElementById("owner-console-card");
+        if (ownerCard && (roleInfo.isAdmin || profile?.isOwner)) {
+          ownerCard.style.display = "block";
+          document.getElementById("owner-role-badge").textContent = roleInfo.isOwner || profile?.isOwner ? "OWNER" : "ADMIN";
+        }
+      }
+    });
+
+    const unsubAuth = subscribeUnifiedAuth((state) => { latestAuthState = state; refreshGuildSelector(); });
+    const unsubGuilds = subscribeToGuilds((guilds) => { latestBotGuilds = guilds; refreshGuildSelector(); });
+    const unsubCmds = subscribeToBotCommands((cmds) => { syncedCommands = cmds; renderCommandDropdown(); renderCommandTotals(); });
+    const unsubTelemetry = subscribeToGlobalTelemetry((t) => {
+      if (!t) return;
+      document.getElementById("global-guilds-val").textContent = String(t.totalGuilds ?? 0);
+      document.getElementById("global-users-val").textContent = String(t.totalUsers ?? 0);
+    });
+    const unsubControls = subscribeToGlobalControls((c) => {
+      globalControls = c || {};
+      document.getElementById("global-maint-val").textContent = globalControls.maintenance ? "ON" : "OFF";
+    });
+
+    document.getElementById("toggle-maintenance-btn")?.addEventListener("click", async () => {
+      await saveGlobalControls({ maintenance: !Boolean(globalControls.maintenance) });
+    });
 
     selector.addEventListener("change", () => bindGuild(selector.value));
+    window.addEventListener("beforeunload", () => {
+      clearGuildSubscription();
+      unsubQueueJob?.();
+      unsubAuth?.();
+      unsubGuilds?.();
+      unsubCmds?.();
+      unsubTelemetry?.();
+      unsubControls?.();
+    });
   </script>
 </body>
 </html>
