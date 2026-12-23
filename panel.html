@@ -12,7 +12,6 @@
   <div class="page-wrapper">
     <main class="workspace-main">
       <div class="container">
-        <!-- 5. Server & Time Controls -->
         <div class="dash-topbar">
           <div>
             <span class="mono-eyebrow">Guild Workspace</span>
@@ -33,7 +32,6 @@
         </div>
 
         <div class="bento-grid">
-          <!-- 1. Gateway Status -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-green"></span> Gateway Status</span>
@@ -46,7 +44,6 @@
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 99%;"></div></div>
           </div>
 
-          <!-- 2. Commands Run (Real-time synced prefix + slash count) -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-cyan"></span> Commands Run</span>
@@ -59,7 +56,6 @@
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 76%;"></div></div>
           </div>
 
-          <!-- 3. AutoMod Actions (Real-time synced) -->
           <div class="glass-card metric-card col-span-3">
             <div class="metric-header">
               <span class="metric-label"><span class="status-pulse pulse-amber"></span> AutoMod Actions</span>
@@ -72,7 +68,6 @@
             <div class="thin-progress"><div class="thin-progress-fill" style="width: 44%;"></div></div>
           </div>
 
-          <!-- 4. Circular Health KPI (99%) -->
           <div class="glass-card metric-card col-span-3" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
             <div style="position: relative; width: 108px; height: 108px;">
               <svg width="108" height="108" viewBox="0 0 108 108">
@@ -97,7 +92,6 @@
             </div>
           </div>
 
-          <!-- 6. Dynamic Modules Panel -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
@@ -107,11 +101,10 @@
               <span class="badge badge-cyan">Live Sync</span>
             </div>
             <div id="modules-list" style="display: flex; flex-direction: column; gap: 12px;">
-              <div style="color:var(--text-muted);font-size:13px;">Select a server to sync modules.</div>
+              <div style="color:var(--text-muted);font-size:13px;">Waiting for guild config sync...</div>
             </div>
           </div>
 
-          <!-- 7. Real-time Top Executed Commands -->
           <div class="glass-card col-span-6" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
               <div>
@@ -125,27 +118,44 @@
             </div>
           </div>
 
-          <!-- 8. Prefix & Moderation Log Channel Only -->
           <div class="glass-card col-span-12" style="padding: 24px;">
             <span class="mono-eyebrow">Core Parameters</span>
-            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix &amp; Moderation Log Channel</h2>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 18px;">Server Prefix &amp; Moderation Log Channels</h2>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
               <div>
                 <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Server Prefix</label>
                 <select id="cfg-prefix" class="control-select" style="width: 100%;">
-                  <option value="!">!</option>
-                  <option value=".">.</option>
-                  <option value="?">?</option>
-                  <option value="$">$</option>
-                  <option value="ix!">ix!</option>
+                  <option value="In">In</option>
                 </select>
               </div>
+
               <div>
-                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Moderation Log Channel</label>
-                <select id="cfg-log-channel" class="control-select" style="width: 100%;">
-                  <option value="">Select synced Discord channel...</option>
-                </select>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Bot Assigned Log Channel</label>
+                <input
+                  id="cfg-bot-log-channel"
+                  type="text"
+                  class="control-input"
+                  readonly
+                  value="Not synced from bot yet"
+                  style="width: 100%; opacity: 0.85;"
+                />
+              </div>
+
+              <div>
+                <label class="mono-eyebrow" style="display: block; margin-bottom: 6px; color: var(--text-slate);">Linked / Auto-Log Channel</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <select id="cfg-log-channel" class="control-select" style="flex: 1; min-width: 180px;">
+                    <option value="">Select synced Discord channel...</option>
+                  </select>
+                  <input
+                    id="cfg-log-channel-id"
+                    type="text"
+                    class="control-input"
+                    placeholder="Or paste Channel ID"
+                    style="flex: 1; min-width: 160px;"
+                  />
+                </div>
               </div>
             </div>
 
@@ -165,12 +175,30 @@
     import { subscribeUnifiedAuth, startDiscordOAuth } from "./discord-auth.js";
     import { subscribeToGuilds, subscribeToGuildConfig, subscribeToBotCommands, saveGuildConfig } from "./db-sync.js";
 
-    const MODULE_META = {
-      automod: { title: "Neural AutoMod Filter", desc: "Block phishing links, spam, and token grabbers" },
-      antiRaid: { title: "Anti-Raid Join Gate", desc: "Verify burst joins automatically" },
-      welcome: { title: "Welcome & Role Cards", desc: "Send welcome embeds in assigned channel" },
-      voiceXp: { title: "Voice XP & Leveling", desc: "Activity XP and tier roles" }
+    const DEFAULT_PREFIX_OPTIONS = ["I", "In", "Inx", "Ins", "Innovexa", "Is"];
+    const MODULE_LABELS = {
+      auto_responder: "Auto Responder",
+      auto_reactor: "Auto Reactor",
+      anti_spam: "Anti-Spam",
+      anti_links: "Anti-Links",
+      auto_role: "Auto Role",
+      automod: "AutoMod",
+      anti_raid: "Anti-Raid",
+      welcome: "Welcome System",
+      voice_xp: "Voice XP"
     };
+
+    const escapeHtml = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+
+    const formatModuleTitle = (key) =>
+      MODULE_LABELS[key] || String(key).replace(/[_-]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 
     let currentGuildId = "";
     let currentGuildData = {};
@@ -182,7 +210,9 @@
     const selector = document.getElementById("guild-selector");
     const connectDiscordBtn = document.getElementById("panel-discord-btn");
     const prefixSelect = document.getElementById("cfg-prefix");
+    const botLogInput = document.getElementById("cfg-bot-log-channel");
     const logChannelSelect = document.getElementById("cfg-log-channel");
+    const logChannelIdInput = document.getElementById("cfg-log-channel-id");
     const modulesList = document.getElementById("modules-list");
 
     connectDiscordBtn?.addEventListener("click", () => startDiscordOAuth("/panel"));
@@ -197,11 +227,18 @@
 
     const saveConfig = async () => {
       if (!currentGuildId) return;
+      const chosenChannelId = (logChannelIdInput.value || logChannelSelect.value || "").trim();
+      const chosenChannel = (currentGuildData.channels || []).find((c) => String(c.id) === chosenChannelId);
+
       await saveGuildConfig(currentGuildId, {
-        prefix: prefixSelect.value || "!",
-        logChannelId: logChannelSelect.value || "",
+        prefix: prefixSelect.value || "In",
+        logChannelId: chosenChannelId,
+        autoLogChannelId: chosenChannelId,
+        autoLogChannelName: chosenChannel?.name || currentGuildData.autoLogChannelName || "",
+        autoLogEnabled: Boolean(chosenChannelId),
         modules: collectModules()
       });
+
       const toast = document.getElementById("save-toast");
       toast.style.display = "block";
       setTimeout(() => (toast.style.display = "none"), 3000);
@@ -214,7 +251,11 @@
     initAuthGuard({ requireAuth: true });
 
     const renderCommandTotals = () => {
-      const stats = currentGuildData.commandStats || {};
+      const stats =
+        currentGuildData.commandStats ||
+        currentGuildData.commandUsage ||
+        currentGuildData.stats?.commands ||
+        {};
       const slashCmds = syncedCommands.filter((c) => c.type !== "prefix").length;
       const prefixCmds = syncedCommands.filter((c) => c.type === "prefix").length;
       const totalSynced = syncedCommands.length || Object.keys(stats).length;
@@ -224,13 +265,16 @@
       document.getElementById("kpi-slash-count").textContent = slashCmds.toLocaleString();
       document.getElementById("kpi-prefix-count").textContent = prefixCmds.toLocaleString();
 
-      const entries = Object.entries(stats).sort((a, b) => Number(b[1]) - Number(a[1])).slice(0, 6);
+      const entries = Object.entries(stats)
+        .filter(([, count]) => Number(count) > 0)
+        .sort((a, b) => Number(b[1]) - Number(a[1]))
+        .slice(0, 6);
       const maxVal = Math.max(1, ...entries.map(([, v]) => Number(v) || 0));
       const cmdList = document.getElementById("cmd-stats-list");
       cmdList.innerHTML = entries.length
         ? entries.map(([name, count]) => `
             <div class="ranked-row">
-              <span class="ranked-key">/${name}</span>
+              <span class="ranked-key">/${escapeHtml(String(name).replace(/^\//, ""))}</span>
               <div class="ranked-bar-track"><div class="ranked-bar-fill" style="width:${Math.round((Number(count) / maxVal) * 100)}%;"></div></div>
               <span class="ranked-count">${Number(count).toLocaleString()}</span>
             </div>
@@ -239,18 +283,22 @@
     };
 
     const renderModules = (modulesObj = {}) => {
-      const keys = Array.from(new Set([...Object.keys(MODULE_META), ...Object.keys(modulesObj)]));
+      const keys = Object.keys(modulesObj || {});
+      if (!keys.length) {
+        modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No modules synced from bot for this server yet.</div>`;
+        return;
+      }
+
       modulesList.innerHTML = keys.map((key) => {
-        const meta = MODULE_META[key] || { title: key, desc: "Synced bot module" };
         const checked = Boolean(modulesObj[key]);
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border-hairline);">
             <div>
-              <strong style="display:block;font-size:14px;">${meta.title}</strong>
-              <span style="font-size:12px;color:var(--text-slate);">${meta.desc}</span>
+              <strong style="display:block;font-size:14px;">${escapeHtml(formatModuleTitle(key))}</strong>
+              <span style="font-size:12px;color:var(--text-slate);">${escapeHtml(key)}</span>
             </div>
             <label class="toggle-switch">
-              <input type="checkbox" data-mod="${key}" ${checked ? "checked" : ""} />
+              <input type="checkbox" data-mod="${escapeHtml(key)}" ${checked ? "checked" : ""} />
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -262,13 +310,54 @@
       });
     };
 
+    const renderPrefixOptions = (data = {}) => {
+      const fromBot = Array.isArray(data.allowedPrefixes) ? data.allowedPrefixes : [];
+      const current = data.prefix || "In";
+      const options = Array.from(new Set([current, ...fromBot, ...DEFAULT_PREFIX_OPTIONS])).filter(Boolean);
+      prefixSelect.innerHTML = options.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      prefixSelect.value = options.includes(current) ? current : "In";
+    };
+
+    const renderLogChannels = (data = {}) => {
+      const channels = Array.isArray(data.channels) ? data.channels : [];
+      const botAssignedId = data.botAssignedLogChannelId || data.botLogChannelId || "";
+      const botAssignedChannel = channels.find((c) => String(c.id) === String(botAssignedId));
+      const botAssignedLabel =
+        data.botAssignedLogChannelName ||
+        data.botLogChannelName ||
+        (botAssignedChannel ? `#${botAssignedChannel.name}` : botAssignedId);
+
+      botLogInput.value = botAssignedLabel
+        ? `${botAssignedLabel}${botAssignedId && botAssignedLabel !== botAssignedId ? ` (${botAssignedId})` : ""}`
+        : "Not synced from bot yet";
+
+      const linkedId = data.logChannelId || data.autoLogChannelId || "";
+      logChannelSelect.innerHTML =
+        `<option value="">Select synced Discord channel...</option>` +
+        channels.map((ch) => `<option value="${escapeHtml(ch.id)}">#${escapeHtml(ch.name)}</option>`).join("");
+      logChannelSelect.value = channels.some((c) => String(c.id) === String(linkedId)) ? String(linkedId) : "";
+      logChannelIdInput.value = linkedId;
+    };
+
+    logChannelSelect.addEventListener("change", () => {
+      if (logChannelSelect.value) logChannelIdInput.value = logChannelSelect.value;
+    });
+
+    const clearGuildSubscription = () => {
+      if (unsubGuild) {
+        unsubGuild();
+        unsubGuild = null;
+      }
+    };
+
     const bindGuild = (gid) => {
-      currentGuildId = gid;
-      if (unsubGuild) unsubGuild();
+      clearGuildSubscription();
+      currentGuildId = gid || "";
       if (!gid) return;
 
       const userGuild = (latestAuthState?.manageableGuilds || []).find((g) => g.id === gid);
       document.getElementById("kpi-role").textContent = userGuild?.roleLabel || "Admin";
+      modulesList.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Loading synced modules...</div>`;
 
       unsubGuild = subscribeToGuildConfig(gid, (data) => {
         currentGuildData = data || {};
@@ -278,18 +367,8 @@
         document.getElementById("kpi-automod").textContent = Number(currentGuildData.automodCount || 0).toLocaleString();
         document.getElementById("kpi-rules-count").textContent = String(Object.keys(currentGuildData.modules || {}).length);
 
-        const prefixVal = currentGuildData.prefix || "!";
-        if (!Array.from(prefixSelect.options).some((o) => o.value === prefixVal)) {
-          prefixSelect.insertAdjacentHTML("afterbegin", `<option value="${prefixVal}">${prefixVal}</option>`);
-        }
-        prefixSelect.value = prefixVal;
-
-        const channels = Array.isArray(currentGuildData.channels) ? currentGuildData.channels : [];
-        logChannelSelect.innerHTML =
-          `<option value="">Select synced Discord channel...</option>` +
-          channels.map((ch) => `<option value="${ch.id}">#${ch.name}</option>`).join("");
-        logChannelSelect.value = currentGuildData.logChannelId || "";
-
+        renderPrefixOptions(currentGuildData);
+        renderLogChannels(currentGuildData);
         renderModules(currentGuildData.modules || {});
         renderCommandTotals();
       });
@@ -297,6 +376,7 @@
 
     const refreshGuildSelector = () => {
       const manageable = latestAuthState?.manageableGuilds || [];
+      const manageableIds = new Set(manageable.map((g) => String(g.id)));
       const botMap = new Map(latestBotGuilds.map((g) => [String(g.id), g]));
 
       if (connectDiscordBtn) {
@@ -306,26 +386,26 @@
       const options = manageable.map((g) => {
         const live = botMap.get(g.id);
         const countText = typeof live?.memberCount === "number" ? ` · ${live.memberCount.toLocaleString()} members` : "";
-        return `<option value="${g.id}">${g.name}${countText} (${g.roleLabel})</option>`;
+        return `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}${countText} (${escapeHtml(g.roleLabel)})</option>`;
       });
 
       selector.innerHTML = options.length
         ? options.join("")
         : `<option value="">No Owner/Admin Discord servers detected</option>`;
 
-      const targetId = manageable.some((g) => g.id === currentGuildId)
+      const targetId = manageableIds.has(currentGuildId)
         ? currentGuildId
         : (manageable[0]?.id || "");
 
       if (targetId) {
         selector.value = targetId;
-        if (targetId !== currentGuildId) bindGuild(targetId);
+        if (targetId !== currentGuildId || !unsubGuild) bindGuild(targetId);
       } else {
+        clearGuildSubscription();
         currentGuildId = "";
-        if (unsubGuild) {
-          unsubGuild();
-          unsubGuild = null;
-        }
+        currentGuildData = {};
+        renderModules({});
+        renderCommandTotals();
       }
     };
 
